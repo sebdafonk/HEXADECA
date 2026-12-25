@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HEXADECA: 16-track performance sampler</title>
+<meta name="description" content="16-track sampler and step sequencer for Windows, as a VST3 plugin and a standalone application.">
+<link rel="icon" href="icon.png">
+<style>
+:root { color-scheme: dark; --bg: #161617; --panel: #242427; --text: #f1f0ee; --soft: #b5b3af; --hot: #ffab45; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 "Segoe UI", system-ui, sans-serif; }
+main, footer { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+header { padding: 56px 0 20px; }
+h1 { margin: 0 0 14px; line-height: 0; }
+h1 img { width: min(420px, 100%); height: auto; }
+header p { margin: 0; color: var(--soft); font-size: 20px; }
+h2 { font-size: 24px; margin: 44px 0 10px; }
+a { color: var(--hot); }
+.get { display: inline-block; background: var(--hot); color: #161617; font-weight: 600; padding: 12px 24px; border-radius: 8px; text-decoration: none; }
+.get:hover, .get:focus-visible { background: #ffc67d; }
+.note { color: var(--soft); font-size: 15px; }
+code { background: var(--panel); padding: 2px 6px; border-radius: 4px; font-size: .9em; overflow-wrap: anywhere; }
+.shot { display: block; width: 100%; height: auto; margin: 28px 0; border-radius: 6px; }
+li { margin: 6px 0; }
+footer { display: flex; gap: 16px; align-items: center; padding-top: 32px; padding-bottom: 48px; color: var(--soft); font-size: 14px; }
+footer img { width: 48px; height: 48px; flex: none; }
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1><img src="logo.png" alt="HEXADECA"></h1>
+<p>A 16-track sampler and step sequencer for Windows, as a VST3 plugin and a standalone application.</p>
+</header>
+<p><a class="get" href="HEXADECA-Windows.zip" download>Download HEXADECA for Windows</a></p>
+<p class="note">The zip holds the VST3 plugin and the standalone application. They are not signed, so Windows may show a warning the first time. <a href="manual.pdf">Read the manual (PDF)</a></p>
+<img class="shot" src="grid.png" width="1665" height="1112" alt="HEXADECA grid view: waveform screen, six encoders, crossfader and the step sequencer of tracks 1 to 8">
+<h2>What it does</h2>
+<ul>
+<li>16 audio tracks, playing samples from memory or streamed from disk.</li>
+<li>Step sequencer with parameter locks on each step, trig conditions, micro-timing, retrigs and swing.</li>
+<li>Slices, time-stretch and a built-in sample editor.</li>
+<li>Three LFOs and two effect slots per track: filter, EQ, delay, reverb, chorus, phaser, flanger, compressor, lo-fi and more.</li>
+<li>16 scenes per part, morphed with the crossfader.</li>
+<li>Live sampling on every track, and looper tracks.</li>
+<li>MIDI tracks with chords and an arpeggiator, and MIDI export of your patterns.</li>
+<li>A separate output for each track, and a cue output.</li>
+</ul>
+<h2>Two views, one instrument</h2>
+<p>Program eight tracks at a time on the grid, or play the 16 large pads. You can switch at any moment.</p>
+<img class="shot" src="pads.png" width="1665" height="1112" alt="HEXADECA pad view: the same panel with 16 pads in two rows of eight" loading="lazy">
+<h2>Installing</h2>
+<ul>
+<li>VST3 plugin: copy the whole <code>HEXADECA.vst3</code> folder to <code>C:\Program Files\Common Files\VST3</code>, then scan for plugins in your DAW.</li>
+<li>Standalone: run <code>HEXADECA.exe</code>, then choose your audio device under Options.</li>
+</ul>
+<h2>What you need</h2>
+<p>Windows, 64-bit. The plugin needs a host that loads VST3 instruments; the standalone application works with ASIO, WASAPI or DirectSound.</p>
+<p>HEXADECA is free software under the AGPLv3 licence. <a href="https://github.com/sebdafonk/HEXADECA">Source code on GitHub</a></p>
+</main>
+<footer><img src="dafonk.png" alt="DAFONK"><span>Made by DAFONK. VST is a trademark of Steinberg Media Technologies GmbH.</span></footer>
+</body>
+</html>
