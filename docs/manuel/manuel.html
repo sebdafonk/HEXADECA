@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HEXADECA: user manual</title>
+<style>
+body { font: 16px/1.55 "Segoe UI", sans-serif; color: #1d1f23; background: #fff; margin: 0 auto;
+       max-width: 900px; padding: 24px 20px 80px; }
+h1 { font-size: 30px; } h2 { margin-top: 44px; border-bottom: 2px solid #9b6cff; padding-bottom: 4px; }
+h3 { margin-top: 28px; }
+img { max-width: 100%; height: auto; border-radius: 6px; display: block; margin: 14px 0; }
+table { border-collapse: collapse; margin: 14px 0; width: 100%; }
+th, td { border: 1px solid #d5d8dd; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f1f2f4; }
+code { background: #f1f2f4; border-radius: 3px; padding: 1px 4px; }
+@media print { h2 { break-after: avoid; } img, tr { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<h1>HEXADECA: user manual</h1>
+<p>HEXADECA is a sampler and sequencer with <strong>16 audio tracks</strong> (T1 to T16), available as a <strong>VST3</strong> plugin and a <strong>Standalone</strong> application for 64-bit Windows.</p>
+<p>This manual describes the version of 21 December 2026 (16 tracks, MIDI machine), with the panel layout of 22 December 2026. The screenshots show the demo project.</p>
+<h2>Contents</h2>
+<ol>
+<li><a href="#s1">Installation</a></li>
+<li><a href="#s2">Getting started</a></li>
+<li><a href="#s3">The window</a></li>
+<li><a href="#s4">Samples and slots</a></li>
+<li><a href="#s5">Sequencer</a></li>
+<li><a href="#s6">Sound settings</a></li>
+<li><a href="#s7">P-locks, conditions and micro-timing</a></li>
+<li><a href="#s8">Slices and time-stretch</a></li>
+<li><a href="#s9">Filter and EQ</a></li>
+<li><a href="#s10">LFO</a></li>
+<li><a href="#s11">Effects and Freeze</a></li>
+<li><a href="#s12">Scenes and crossfader</a></li>
+<li><a href="#s13">Playing: CHROM, SLICE, Fill</a></li>
+<li><a href="#s14">Thru, Neighbor, Pickup and MIDI machines</a></li>
+<li><a href="#s15">Live sampling: the recorders</a></li>
+<li><a href="#s16">Mixer, outputs and MIDI</a></li>
+<li><a href="#s17">Banks, patterns, parts and chains</a></li>
+<li><a href="#s18">Projects and saving</a></li>
+<li><a href="#s19">MIDI export</a></li>
+<li><a href="#s20">Shortcuts</a></li>
+<li><a href="#s21">What is not available yet</a></li>
+<li><a href="#s22">Troubleshooting</a></li>
+<li><a href="#s23">The hardware panel (second interface)</a></li>
+</ol>
+<h2 id="s1">1. Installation</h2>
+<p>If you build HEXADECA yourself, a Release build puts both formats in <code>build/plugin/DecaTrack_artefacts/Release/</code>.</p>
+<ul>
+<li><strong>VST3</strong>: copy the whole <code>HEXADECA.vst3</code> folder to <code>C:\Program Files\Common Files\VST3\</code> (administrator rights needed), then run your DAW's plugin scan again. HEXADECA appears among the <strong>instruments</strong>.</li>
+<li><strong>Standalone</strong>: run <code>HEXADECA.exe</code>. The <strong>Options</strong> button of the window opens the audio and MIDI settings (ASIO, WASAPI or DirectSound).</li>
+</ul>
+<p>Resize the window from its bottom right corner; it keeps its proportions.</p>
+<p><strong>This manual is inside the application</strong>: <strong>right-click the project name</strong> (PROJECT screen) &gt; <strong>Help</strong> &gt; <code>User manual (PDF)</code>. The PDF is built into the plugin; it is copied to the settings folder (<code>%APPDATA%\DecaTrack\HEXADECA-manual.pdf</code>) and opened with the Windows PDF reader. It has <strong>bookmarks</strong> (left pane of the reader) and clickable contents. The same file is in <code>docs/manuel/manuel.pdf</code>.</p>
+<h2 id="s2">2. Getting started</h2>
+<p>When HEXADECA opens, a demo project is loaded with a synthetic kit.</p>
+<ol>
+<li>Start playback: <strong>Play</strong> in the DAW, or the <strong>PLAY</strong> ▷ key (or Space) in Standalone.</li>
+<li>Turn on <strong>REC</strong> (○ key or <strong>Shift + R</strong>), then click the <strong>cells</strong> of a row to add or remove trigs. <strong>Ctrl + right-click</strong> selects several steps of a track: p-locks (sample and slice included) go to all of them; condition, micro-timing and copy only affect the last one selected.</li>
+<li>Click a track's name, then turn its encoders (drag vertically) to change the sound.</li>
+<li><strong>Double-click</strong> a track's name to load your own sample.</li>
+</ol>
+<img alt="Playback running" src="images/03-lecture.png">
+<p>During playback, the step being played has a white outline and the meters move. With REC off, when the pads play tracks, slices or slots, a white line shows instead under the pad of the step being played on the selected track. The <strong>PROJECT</strong> screen shows the tempo, the state (<code>&gt;</code> playing, <code>||</code> stopped) and the clock (<code>HOST</code>: the DAW's; <code>INT</code>: HEXADECA's own).</p>
+<ul>
+<li><strong>In a DAW</strong>, HEXADECA follows the DAW's tempo, Play and Stop. The tempo can be detached: see <strong>Sync</strong> (chapter 17).</li>
+<li><strong>In Standalone</strong>, <strong>TAP</strong> sets the tempo (or drag the tempo line at the bottom of the PROJECT screen), <strong>PLAY</strong> ▷ starts, <strong>STOP</strong> □ stops.</li>
+</ul>
+<h2 id="s3">3. The window</h2>
+<p>HEXADECA has two views that share the same panel: the <strong>grid</strong>, where the bottom right shows the steps of 8 tracks at a time, and the <strong>hardware panel</strong> (section 23), which has 16 pads there. <strong>Shift + X</strong> switches between them, and so does right-clicking <strong>PROJECT</strong>, <strong>Interface</strong> section. Everything else is in the same place in both.</p>
+<img alt="Overview with numbered areas" src="images/01-fenetre.png">
+<table><tr><th>No.</th><th>Area</th><th>Role</th></tr>
+<tr><td>1</td><td>NO, YES</td><td>Undo, redo</td></tr>
+<tr><td>2</td><td>PATTERN, PROJECT</td><td>Pattern being played (click: choose); project menu and tempo</td></tr>
+<tr><td>3</td><td>MASTER</td><td>Volume of the main mix</td></tr>
+<tr><td>4</td><td>MIDI, MIX, SKIN, SAVE, RELOAD, LEVEL</td><td>MIDI export, mixer, colour, part memory, level of the selected track</td></tr>
+<tr><td>5</td><td>SRC, AMP, LFO, FX1, FX2</td><td>Setting pages of the selected track; press again for the next sub-page</td></tr>
+<tr><td>6</td><td>Screen</td><td>The 16 tracks, the waveform or curve, the six settings, the message and the help</td></tr>
+<tr><td>7</td><td>BANK, PTN, PART, CHAIN, PRESET / KIT, REC1..3</td><td>Pattern, part, chain, presets, recorders and looper</td></tr>
+<tr><td>8</td><td>Encoders A to F</td><td>Each one below its setting</td></tr>
+<tr><td>9</td><td>A, crossfader, B, FREEZE, FILL</td><td>Scenes and performance</td></tr>
+<tr><td>10</td><td>TAP, CLICK</td><td>Tempo and metronome</td></tr>
+<tr><td>11</td><td>○, ▷, □</td><td>REC, play, stop</td></tr>
+<tr><td>12</td><td>PAD MODE, keyboard</td><td>What the pads play; CHROM</td></tr>
+<tr><td>13</td><td>PAGE</td><td>The next 16 steps</td></tr>
+<tr><td>14</td><td><strong>T1-T8</strong> / <strong>T9-T16</strong> and the rows</td><td>The group of 8 tracks shown; on each row: track, sample, mute, solo, level</td></tr>
+<tr><td>15</td><td>Cells</td><td>The 16 steps shown for each track, and the keyboard letter of each column</td></tr>
+</table>
+<p>The second to last line of the screen shows the result of your last action (at rest: the track, its sample, the pattern, the part); the last line says what the item under the mouse does.</p>
+<h3>The performance keys</h3>
+<p>Several keys have their <strong>Shift</strong> function written below them.</p>
+<table><tr><th>Key</th><th>Click</th><th>Shift + click</th></tr>
+<tr><td>○ (Rec / Copy)</td><td><strong>REC</strong>: the key lights up red; cells and letters enter trigs</td><td>Copy the step, pattern or scene</td></tr>
+<tr><td>PLAY ▷</td><td>Start playback (internal clock)</td><td>Clear</td></tr>
+<tr><td>STOP □</td><td>Stop</td><td>Paste</td></tr>
+<tr><td>TAP</td><td>Tap the tempo</td><td></td></tr>
+<tr><td>CLICK</td><td>Metronome</td><td>Count-in: none, 1 or 2 bars</td></tr>
+<tr><td>FILL</td><td>Fill mode while held</td><td>Latch it</td></tr>
+<tr><td>A, B</td><td>Scenes for that side</td><td>Mute that side</td></tr>
+<tr><td>FREEZE</td><td>Loop the delay; press again to release</td><td></td></tr>
+<tr><td>PAD MODE</td><td><strong>TRIG MODE</strong> menu: TRACKS, VELOCITIES, RETRIGS, SLICE, SLOT</td><td></td></tr>
+<tr><td>Keyboard (CHROM)</td><td>16 pads in semitones; right-click: scale</td><td></td></tr>
+<tr><td>REC1, REC2, REC3</td><td>The track's recorder or looper</td><td>Settings (Setup 1, Setup 2); Double (Pickup)</td></tr>
+<tr><td>PAGE</td><td>Next 16 steps</td><td>Add a page</td></tr>
+</table>
+<p><strong>In CHROM, SLICE and SLOT, the grid stays on screen: the selected track's row becomes the 16 pads</strong> (outlined, with what each cell plays written on it: semitones, slice or slot). The cells of the other rows still show their trigs; clicking one selects its track without playing it, as <strong>F1</strong> to <strong>F12</strong> do. You can record track after track this way and see everything being written. With REC on (but not while recording live), the grid keeps its role as long as no step is selected: right-clicking a step turns the row into the pads, which then lock that step; right-clicking a pad leaves it.</p>
+<p>VELOCITIES and RETRIGS are played on the row in the same way. In FREEZE, scene mode, chain mode, BANK, PTN and the preset browser, the grid gives way to the <strong>16 pads</strong>; it comes back when you leave the mode (<strong>Esc</strong>, or <strong>TRIG MODE &gt; TRACKS</strong>).</p>
+<h3>Common gestures</h3>
+<ul>
+<li><strong>Encoder</strong>: drag up or down. <strong>Shift</strong> while dragging: fine adjustment. <strong>Double-click</strong>: default value.</li>
+<li><strong>Type a value</strong>: double-click the value's box on the screen, type, then <strong>Enter</strong> (<strong>Esc</strong> or a click elsewhere cancels). Write it as the screen does: <code>120ms</code>, <code>1.5s</code>, <code>1.2k</code>, <code>L50</code>, <code>-3</code>, <code>LP</code>. A value out of range is brought back to the limit.</li>
+<li><strong>Shift + click</strong>: a button's secondary function.</li>
+<li><strong>Right-click</strong> a cell: select the step. On an encoder or the crossfader: MIDI learn.</li>
+<li>A <strong>small coloured corner</strong> on the PROJECT screen means there is a right-click menu.</li>
+<li>In a row, the letter to the right of the name is the machine (<strong>F</strong> Flex, <strong>S</strong> Static, <strong>T</strong> Thru, <strong>N</strong> Neighbor, <strong>P</strong> Pickup, <strong>M</strong> MIDI); a dot shows that the track is sounding, recording (red) or overdubbing (white). A track that is muted, or silenced by a solo, is greyed out. A light on the T key means a separate output is active.</li>
+</ul>
+<h3>The 16 tracks, in groups of 8</h3>
+<p>The grid shows <strong>8 tracks at a time</strong>: <strong>T1-T8</strong> and <strong>T9-T16</strong>, above the rows, switch groups (the selected track does not change). Selecting a track (F key, box on the screen) shows its group. The mixer has the same two keys (<strong>1-8</strong>, <strong>9-16</strong>). The screen always shows all 16 tracks.</p>
+<p>With REC off, the letters <strong>A</strong> to <strong>K</strong> play tracks T1 to T16.</p>
+<img alt="The grid on T9-T16" src="images/31-tracks.png">
+<h3>Colour (SKIN)</h3>
+<img alt="SKIN menu" src="images/23-menu-skin.png">
+<p><strong>SKIN</strong>, at the top, changes the accent colour (trigs, lights, scales, markers): <strong>Violet</strong>, <strong>Amber</strong> (the default), <strong>Blue</strong>, <strong>Green</strong>, <strong>Pink</strong>, <strong>Yellow</strong>, <strong>White</strong>, or <strong>Custom colour...</strong> to pick it from a palette (or type its code). A colour that is too dark is lightened. Red and the DAFONK logo do not change. This is a setting of the computer, shared by all instances and both views, not of the project.</p>
+<h2 id="s4">4. Samples and slots</h2>
+<p>Supported formats: <strong>WAV</strong>, <strong>AIFF / AIFF-C</strong> and <strong>REX2</strong> loops. To load:</p>
+<ul>
+<li><strong>double-click</strong> a track's name, or use <strong>LOAD</strong> (on the screen, SRC page, or in the slot list): the browser opens;</li>
+<li><strong>drag and drop</strong> a file onto a row;</li>
+<li>drag several files: they fill the tracks one after another.</li>
+</ul>
+<p>A project holds <strong>128 Flex slots</strong> (in memory, 1 GiB in total) and <strong>128 Static slots</strong> (read from disk). HEXADECA does not copy the files: it remembers where they are.</p>
+<h3>The slot list</h3>
+<p><strong>SLOTS</strong> button, on the screen in the SRC page:</p>
+<img alt="Slot list" src="images/15-slots.png">
+<ul>
+<li>Click a cell to give that slot to the track and hear it for as long as you hold the button.</li>
+<li><strong>LOAD</strong> loads a file into the selected slot; you can also drop files onto a cell. <strong>CLEAR</strong> (or Delete) empties the slot.</li>
+<li>▷ shows the next 16 slots; the last page of the Flex list holds the recorders <strong>R1</strong> to <strong>R16</strong>.</li>
+<li><strong>One sample per step</strong>: select a step (right-click), open SLOTS and click another slot: that step plays that sample.</li>
+</ul>
+<h3>Sample browser</h3>
+<p>It opens in the large screen and lets you <strong>hear</strong> files before loading them.</p>
+<img alt="Sample browser" src="images/33-navigateur.png">
+<ul>
+<li><strong>On the left</strong>, your sample folders, then Desktop, Music, Documents, Downloads and the drives. <strong>On the right</strong>, the contents of the folder; <code>..</code> goes up.</li>
+<li><strong>Click</strong> a file to play it. <strong>Up / down arrows</strong>: previous or next file. <strong>Left / right</strong>: parent folder / enter. <strong>Enter</strong> or <strong>LOAD</strong>: load. <strong>Esc</strong> or <strong>CLOSE</strong>: close.</li>
+<li><strong>LOAD TO</strong> shows the target: the selected track, or the slot if you opened the browser from the slot list. You can also <strong>drag</strong> a file onto a track.</li>
+<li><strong>AUTO</strong>: play on click. <strong>PLAY</strong>, <strong>STOP</strong>. <strong>VOL</strong>: drag (double-click: -6 dB). <strong>TO MAIN / TO CUE</strong>: the preview output; TO CUE needs the Cue output to be enabled and routed.</li>
+<li><strong>+ FOLDER</strong> adds the current folder to your sample folders. <strong>SYSTEM...</strong> opens the Windows file picker.</li>
+</ul>
+<p>The preview does not go through the tracks or their effects, is never recorded, and plays the file at its original speed (the first 60 seconds at most).</p>
+<h2 id="s5">5. Sequencer</h2>
+<ul>
+<li><strong>REC</strong> (○ key, red when on; <strong>Shift + R</strong>): without it, <strong>nothing creates or locks a step</strong>. Cells add nothing, letters and pads only play; right-click and Shift + click still work.</li>
+<li><strong>Click</strong> a cell (REC on): adds a trig (accent colour) or removes it, along with its p-locks. <strong>Drag</strong> to continue along the row.</li>
+<li><strong>Shift + click</strong> a cell or a step number: the pattern ends on that step (1 to 64).</li>
+<li><strong>Shift + PAGE</strong>: adds a page of 16 steps. <strong>PAGE</strong>: changes the page shown.</li>
+<li>Cells are <strong>grouped in fours</strong>, with a gap: at 1/16, each group is one beat.</li>
+<li><strong>A track's own length</strong> (polymeter), <strong>swing</strong> and <strong>speed</strong> (pattern or track), pattern <strong>scale</strong>, <strong>chaining</strong> and <strong>infinite length</strong>: in the mixer (chapter 16).</li>
+</ul>
+<p>How to read a cell: accent colour = trig; turquoise = Lock trig; green with "~" = trigless trig; yellow with "1" = one-shot trig (pale with a red edge: disarmed); dot = p-locks; red dot = recording trig (yellow: one-shot; ring: disarmed); text = condition; shifted cell = micro-timing.</p>
+<h3>Metronome and count-in</h3>
+<ul>
+<li><strong>CLICK</strong> turns on the metronome: one click per beat, higher on the first beat of the bar. It follows HEXADECA's clock or the DAW.</li>
+<li><strong>Shift + CLICK</strong> sets the <strong>count-in</strong>: none (<code>No count</code>), 1 or 2 bars of 4/4, on every start. You hear it even when the metronome is off, and the sequencer starts when it ends. The <strong>PATTERN</strong> screen shows <code>-2</code>, <code>-1</code> in large type; <strong>STOP</strong> (or Space) cancels it. It only works with the internal clock: in a DAW, the DAW does the counting.</li>
+<li>Both can also be set by <strong>right-clicking the project name</strong> (PROJECT screen).</li>
+</ul>
+<p>The click goes to the main mix, after the effects and MASTER: the recorders do not capture it, and it is never part of an offline DAW export. These are settings of the computer, not of the project; the click has no volume or output of its own.</p>
+<h2 id="s6">6. Sound settings</h2>
+<p>Select the track (click T or its name, or <strong>F1 to F12</strong> for T1 to T12), then the page, to the left of the screen. The screen shows <strong>six settings at a time</strong>, each above its encoder; encoders A to F of a MIDI controller follow them. Press the page key again for the next sub-page.</p>
+<h3>SRC: the sample</h3>
+<img alt="SRC page" src="images/02-src.png">
+<table><tr><th>Name</th><th>Setting</th></tr>
+<tr><td>PTCH</td><td>Pitch, in semitones</td></tr>
+<tr><td>STRT, LEN</td><td>Start and length of the area played</td></tr>
+<tr><td>RATE</td><td>Playback speed, from -1.0 to +1.0 in tenths (1.0 = normal): 0.0 plays nothing, a negative number plays the sample backwards</td></tr>
+<tr><td>GATE</td><td>Note length, in steps</td></tr>
+<tr><td>SLIC</td><td>Slice played</td></tr>
+<tr><td>TSTR</td><td>Time-stretch: speed and pitch become independent</td></tr>
+<tr><td>RMOD</td><td>What RATE does (SETUP sub-page): <strong>PTCH</strong> (pitch follows speed; with TSTR, pitch only, while the length stays locked to the tempo) or <strong>TIME</strong> (length only: time-stretch, pitch unchanged)</td></tr>
+<tr><td>SLEN</td><td>Number of slices played in a row starting from SLIC (TRIG sub-page of the AMP page, 1 by default); the note stops at the end of the sample's last slice</td></tr>
+<tr><td>SLCS</td><td>Cuts the sample into 2 to 64 equal parts</td></tr>
+<tr><td>BPM</td><td>Original tempo of the sample</td></tr>
+<tr><td>MACH</td><td>The track's machine (click the value for the list)</td></tr>
+<tr><td>TRES</td><td>Slices on transients: OFF, then a threshold from 1 to 24 dB</td></tr>
+</table>
+<h3>AMP: envelope and volume</h3>
+<img alt="AMP page" src="images/04-amp.png">
+<table><tr><th>Name</th><th>Setting</th></tr>
+<tr><td>ATK, DEC, SUS, REL</td><td>Amplitude envelope</td></tr>
+<tr><td>VOL</td><td>Note volume (also sets the MIDI velocity)</td></tr>
+<tr><td>PAN</td><td>Panning</td></tr>
+</table>
+<p>The <strong>TRIG</strong> sub-page (press AMP again) holds the <strong>retrig</strong> (bursts after the trig) and the <strong>number of starts</strong> of the trig.</p>
+<table><tr><th>Name</th><th>Setting</th></tr>
+<tr><td>RTRG</td><td>Number of note repeats (OFF by default, 64 at most)</td></tr>
+<tr><td>RTIM</td><td>Time between two repeats, in steps (1 stp by default)</td></tr>
+<tr><td>TCNT</td><td>Number of starts of the trig, from x1 (default) to x8, spread evenly up to the next step</td></tr>
+</table>
+<p>All three can be locked on a step, for a burst at a precise point. The track's next trig cuts any remaining repeats and starts. With both in use, each start fires the retrig again.</p>
+<p>A track is monophonic: a new trig cuts the previous note without a click.</p>
+<h2 id="s7">7. P-locks, conditions and micro-timing</h2>
+<p>These settings apply to <strong>a single step</strong>: select it with a <strong>right-click</strong>. It gets a white outline, and the bottom of the screen shows its line (<code>STEP n</code>: condition, micro-timing, TRIGLESS, 1SHOT, SLIDE, CLEAR).</p>
+<img alt="Selected step" src="images/05-plock.png">
+<img alt="Several steps selected" src="images/21-multi.png">
+<ul>
+<li>Turn an encoder: the value is locked on that step (outlined on the screen). <strong>Double-click</strong>: removes that p-lock.</li>
+<li><strong>CLEAR</strong>, <strong>Delete</strong> or <strong>Shift + right-click</strong>: removes all the step's p-locks. <strong>Esc</strong> or a second right-click: leaves the step.</li>
+<li>A p-lock placed on an empty step creates a <strong>Lock trig</strong>: it changes the current note without replaying it. With REC off, an encoder only affects steps that already have a trig.</li>
+<li><strong>Letter + Shift + encoder</strong> (REC on): hold a step's letter and <strong>Shift</strong>, then turn an encoder. The p-lock goes to that step, with no right-click; hold several letters for several steps. When you let go, the earlier selection comes back. (<strong>Shift + R</strong> released without turning an encoder toggles REC.)</li>
+<li><strong>SLIDE</strong> (step with a trig): the values locked on this step, or on the track's next trig, <strong>glide</strong> from one to the other until that trig. The cell shows a slanted line. Choices (filter or effect type, LFO destination...) do not glide.</li>
+</ul>
+<h3>Trigless trig</h3>
+<p><strong>TRIGLESS</strong> (step with a trig): the step does not replay the sample, but <strong>restarts the LFOs and the filter envelope</strong>, with its p-locks. The current note goes on, and the amplitude envelope is not restarted. The cell turns green, with "~". Press again to go back to a normal trig; Shift + click: Lock trig (if it has p-locks).</p>
+<h3>One-shot</h3>
+<p><strong>1SHOT</strong>: the trig plays <strong>only once</strong>, then waits to be rearmed. As soon as one of a track's one-shots has played, <strong>all of that track's one-shots</strong> are disarmed, in every pattern. This is useful for starting a long sample that should not start again on every pass.</p>
+<p>A <strong>recording trig</strong> can also be one-shot (recording trigs, Shift + REC1, or a step with no playback trig); it is disarmed separately.</p>
+<p>To rearm:</p>
+<ul>
+<li><strong>STOP</strong> when playback is already stopped: all one-shots;</li>
+<li><strong>Enter</strong>: those of the selected track (REC on) or of all tracks (REC off); <strong>Shift + Enter</strong> disarms them;</li>
+<li><strong>right-click STOP</strong>: menu (rearm or disarm, selected track or all);</li>
+<li>loading a project also rearms them.</li>
+</ul>
+<p>Before a bounce, if you have been listening: rearm.</p>
+<h3>Conditions</h3>
+<p>Use the <strong>&lt;</strong> and <strong>&gt;</strong> keys at the bottom of the screen, the up and down arrows, or click the condition for the list.</p>
+<table><tr><th>Condition</th><th>The trig plays...</th></tr>
+<tr><td>FILL / !FILL</td><td>in Fill mode / outside Fill mode</td></tr>
+<tr><td>PRE / !PRE</td><td>if the track's previous condition was true / false</td></tr>
+<tr><td>NEI / !NEI</td><td>the same, with the previous track</td></tr>
+<tr><td>1ST / !1ST</td><td>on the first pass only / on all the others</td></tr>
+<tr><td>1% to 99%</td><td>at random (the result stays identical from one bounce to the next)</td></tr>
+<tr><td>a:b</td><td>on pass a of every cycle of b passes</td></tr>
+</table>
+<h3>Micro-timing</h3>
+<p>Use the <strong>&lt;</strong> and <strong>&gt;</strong> micro-timing keys, or the left and right arrows: the trig moves earlier or later by 1/24 of a step. <strong>Shift</strong>: back on time.</p>
+<img alt="Condition and micro-timing" src="images/06-condition.png">
+<h2 id="s8">8. Sample editor, slices and time-stretch</h2>
+<ul>
+<li><strong>TRES</strong> puts a slice on each attack; <strong>SLCS</strong> cuts into equal parts. SLCS, BPM and TRES belong to the sample: all the tracks that use it share them.</li>
+<li>Choose the slice with <strong>SLIC</strong>; lock it step by step to rearrange a loop.</li>
+<li>With <strong>TSTR</strong> on and <strong>BPM</strong> filled in, the loop follows the tempo.</li>
+</ul>
+<h3>The sample editor</h3>
+<p><strong>EDIT</strong> on the screen, or <strong>double-click</strong> the waveform in the SRC page; <strong>DONE</strong> closes it. It opens on TRIM, or on SLICE if the sample has slices (only that page shows them). There are five pages:</p>
+<table><tr><th>Page</th><th>Contents</th></tr>
+<tr><td>TRIM</td><td>Start, end and loop point of the sample</td></tr>
+<tr><td>SLICE</td><td>Create, delete, reverse and normalize slices; grids; automatic SLIC locks</td></tr>
+<tr><td>EDIT</td><td>Crop, delete, reverse, fades, normalize: the result is a <strong>new</strong> WAV</td></tr>
+<tr><td>ATTR</td><td>Gain, loop, stretch, tempo, lengths, TRIG QUANT (quantizes notes played by hand to the grid)</td></tr>
+<tr><td>FILE</td><td>Load, save the settings (<code>.ot</code>) or a copy, empty the slot</td></tr>
+</table>
+<p>In the middle is the page's list of actions: a click selects the line, a <strong>double-click</strong> runs it; when the list is too long, <strong>▲ ▼</strong> or the wheel scrolls it. Encoders A to F move the page's markers and set the <strong>ZOOM</strong> (also: the wheel over the waveform, or hold the right button and drag).</p>
+<p><strong>Loop point</strong> (TRIM and SLICE, with the loop on): the note plays from start to end, then loops from the loop point to the end. Backwards (negative RATE, reversed slice), it plays from the end to the loop point, then starts again from the end. <strong>PINGPONG</strong> goes back and forth between the point and the end. All this works in Flex and in Static. In Static, a note that starts neither at the very beginning nor at the very end of the file (about 0.7 s on each side) may begin with a very short silence while the disk is read.</p>
+<p><strong>Playhead.</strong> While the sample plays, a white line follows the position, with a tip pointing in the direction of playback (to the left when backwards). It also appears on the waveform of the SRC page.</p>
+<h2 id="s9">9. Filter and EQ</h2>
+<p>They are in the <strong>FX1</strong> page: press the FX1 key again to open the effect list, then choose <strong>FILTER</strong> or <strong>EQ</strong>. The FX1 encoders then control the filter or the EQ, and FX2 stays free for an effect.</p>
+<img alt="Filter in FX1" src="images/20-filtre.png">
+<p>The filter has a seventh setting, <strong>HCUT</strong>: a second low-pass (OFF by default). With an <strong>HP</strong> filter, the two form a band.</p>
+<p>FX1 does <strong>one thing at a time</strong>: choosing FILTER, EQ or an effect in the list turns off the filter and the EQ that were not chosen (<strong>NO</strong> undoes it). FILTER starts in LP. In an old or imported project where the filter or EQ is active on top of what FX1 shows, the title says so (<code>+ FILTER LP</code>, <code>+ EQ</code>) until the next choice in the list.</p>
+<table><tr><th>Name</th><th>Setting</th></tr>
+<tr><td>TYPE</td><td>OFF, LP, BP, HP, NTCH</td></tr>
+<tr><td>FREQ, RESO</td><td>Cutoff and resonance (you can drag the curve with the mouse)</td></tr>
+<tr><td>ENV</td><td>Envelope depth, -8 to +8 octaves</td></tr>
+<tr><td>FATK, FDEC</td><td>Envelope attack and decay</td></tr>
+<tr><td>LOWF, LOWG, MIDF, MIDG, HIF, HIG</td><td>Three-band EQ, gains from -18 to +18 dB</td></tr>
+</table>
+<h2 id="s10">10. LFO</h2>
+<p>Each track has <strong>three LFOs</strong>.</p>
+<img alt="LFO page" src="images/07-lfo.png">
+<p>The LFO page has five sub-pages: <strong>LFO</strong> (speeds <strong>SPD1..3</strong> and depths <strong>DEP1..3</strong>), <strong>LFO1</strong>, <strong>LFO2</strong>, <strong>LFO3</strong> (the settings of one LFO) and <strong>DESIGN</strong>.</p>
+<table><tr><th>Name</th><th>Setting</th></tr>
+<tr><td>DST</td><td>What the LFO modulates</td></tr>
+<tr><td>WAV</td><td>TRI, SINE, SQR, SAW, EXP, RAMP, RND, DSGN</td></tr>
+<tr><td>MUL</td><td>Multiplier, synced to the tempo (<code>BPM</code>) or fixed (<code>FIX</code>)</td></tr>
+<tr><td>TRG</td><td>FREE, TRIG, HOLD, ONE, HALF</td></tr>
+<tr><td>PHS</td><td>Start phase</td></tr>
+</table>
+<p>Destinations: PTCH, VOL, PAN, FREQ, RESO, FENV, LOWG, MIDG, HIG, STRT, LEN, RATE and the six settings of each effect. A destination set to <code>OFF</code> or a depth of 0 turns the LFO off.</p>
+<p><strong>DESIGN</strong> sub-page: the 16 steps of a shape you draw with the mouse, shared by the three LFOs (WAV = DSGN).</p>
+<h2 id="s11">11. Effects and Freeze</h2>
+<p>There are two effects in series, FX1 then FX2 (the filter and EQ come first). Press <strong>FX1</strong> or <strong>FX2</strong> again to open the effect list; FX1 also offers <strong>FILTER</strong> and <strong>EQ</strong> (chapter 9). The effects greyed out in the list are not available: SPRING and DARK are still to come, and FILTER and EQ cannot be used in FX2.</p>
+<img alt="FX page" src="images/08-fx.png">
+<table><tr><th>Type</th><th>Effect</th><th>Settings A to F</th></tr>
+<tr><td>PHS</td><td>Phaser</td><td>DEPT, SPD, FREQ, FB, WDTH, MIX</td></tr>
+<tr><td>FLG</td><td>Flanger</td><td>DEPT, SPD, DLY, FB, WDTH, MIX</td></tr>
+<tr><td>CHO</td><td>Chorus</td><td>DEPT, SPD, DLY, FB, WDTH, MIX</td></tr>
+<tr><td>SPAT</td><td>Spatializer</td><td>WDTH, HAAS, MONO, GAIN</td></tr>
+<tr><td>CMP</td><td>Compressor</td><td>THR, RAT, ATK, REL, GAIN, MIX</td></tr>
+<tr><td>LOFI</td><td>Lo-fi</td><td>BITS, SRAT, DRIV, TONE, -, MIX</td></tr>
+<tr><td>DJEQ</td><td>DJ equalizer: each band goes from a full cut (<code>KILL</code>) to +12 dB</td><td>LSF, -, HSF, LOWG, MIDG, HIG</td></tr>
+<tr><td>COMB</td><td>Resonant comb filter tuned to a note</td><td>PTCH, TUNE (± 2 semitones), LP, FB, -, MIX</td></tr>
+<tr><td>DLY</td><td>Delay</td><td>TIME, FB, TONE, SYNC, PING, MIX, <strong>SEND</strong> (how much of the sound enters the delay; echoes already there continue)</td></tr>
+<tr><td>REV</td><td>Reverb</td><td>DCAY, PRE, DAMP, LOWC, WDTH, MIX, <strong>SEND</strong> (how much of the sound enters the reverb; the tail already there continues)</td></tr>
+</table>
+<h3>FREEZE: looping the delay</h3>
+<p><strong>FREEZE</strong> loops what the delay has just heard; press again to release. Holding the <strong>M</strong> key does the same for as long as you hold it (<strong>Shift + M</strong>: latched).</p>
+<img alt="Freeze: the pads choose the loop speed" src="images/11-freeze.png">
+<ul>
+<li>the <strong>pads</strong> choose the loop speed (1/1 to 1/80 of a whole note); the same one a second time goes back to the delay's <code>TIME</code>;</li>
+<li>the <strong>track boxes on the screen</strong> add or remove tracks (those that have a delay). FREEZE first freezes the selected track; if it has no delay, the screen shows <code>CHOOSE T</code>.</li>
+</ul>
+<p>With a step selected, FREEZE locks the freeze on that step; in scene mode, in the scene.</p>
+<h2 id="s12">12. Scenes and crossfader</h2>
+<p>A <strong>scene</strong> is a set of values that the crossfader brings in. Each part has <strong>16 scenes</strong>; two of them sit on the crossfader, on side <strong>A</strong> and side <strong>B</strong>.</p>
+<img alt="Editing a scene" src="images/09-scene.png">
+<ol>
+<li>Click <strong>A</strong> or <strong>B</strong>: the 16 pads show the 16 scenes.</li>
+<li>Click a scene to put it on that side.</li>
+<li>Turn encoders: the value is locked in the scene (outlined). Double-click removes it; <strong>DEL LOCKS</strong> (or Delete) removes all of the track's values.</li>
+<li>Press A or B again (or <strong>Esc</strong>) to go back.</li>
+</ol>
+<ul>
+<li>The crossfader goes from scene A to scene B; a setting that only one of them locks goes from that value to the part's value.</li>
+<li><strong>Shift + click</strong> A or B mutes that side. <strong>Shift + ○ / ▷ / □</strong> in scene mode: copy, clear, paste the scene.</li>
+<li>PTCH, VOL, PAN, filter, EQ, effects and LFOs follow the crossfader during the note; STRT, LEN, LOOP, GATE, SLIC, TSTR, RATE and the envelopes take their value on the next trig. A p-lock takes priority over scenes.</li>
+<li>In a DAW, <strong>Crossfader</strong> is a parameter you can automate.</li>
+</ul>
+<h2 id="s13">13. Playing: CHROM, SLICE, Fill</h2>
+<ul>
+<li><strong>CHROM</strong> (keyboard key): the 16 pads play semitones; <strong>PAGE</strong> changes octave. With a scale (see "Scale" below), the pads only play its notes. <strong>SLICE</strong> (TRIG MODE menu): the pads play the slices; <strong>PAGE</strong> shows the next ones. <strong>Esc</strong> goes back.</li>
+<li><strong>SLOT</strong>: the pads play the slots of the track's machine (FLEX or STATIC), with the track's sound, without changing its slot. <strong>PAGE</strong> shows the next 16.</li>
+<li><strong>Grid view</strong>: the pads of these modes are the 16 cells of the selected track (section 3). To record several tracks: start live recording (<strong>Shift + R</strong>, or <strong>Ctrl + click</strong> ○), play, then change track with <strong>F1</strong> to <strong>F12</strong> or by clicking its row.</li>
+<li>The keys <strong>A Z E R T Y U I</strong> and <strong>Q S D F G H J K</strong> (AZERTY keyboard) play the pads in every mode; the letter is written on each key. With REC off, in TRIG MODE TRACKS, they play tracks T1 to T16; with REC on, they add trigs to the selected track (on an occupied step, the trig goes away when you release the key).</li>
+<li><strong>With a step selected</strong> (right-click its cell) and REC on, the pad locks what it plays on that step: <strong>PTCH</strong> in CHROM, <strong>SLIC</strong> in SLICE, the sample in SLOT. An empty step gets a trig. The step stays selected when you go from CHROM to SLICE or SLOT; the locked pad is lit.</li>
+<li>The notes you play go through the track's whole signal chain. They are only written to steps with REC on, during playback; they are not sent as MIDI.</li>
+</ul>
+<h3>MIDI keyboard</h3>
+<p>A MIDI keyboard plays like the pads, on top of the sequencer. The setting is the <strong>KEYS</strong> button at the top of the mixer (<strong>MIX</strong>); it belongs to the computer, not to the project.</p>
+<table><tr><th>KEYS</th><th>What plays</th></tr>
+<tr><td>OFF (default)</td><td>Nothing</td></tr>
+<tr><td>TRACK CH</td><td>Each track, on its own <strong>CH</strong> channel in the mixer</td></tr>
+<tr><td>CH 1 to 16</td><td>The selected track, on that channel only</td></tr>
+</table>
+<p>The keyboard follows the pads on screen:</p>
+<table><tr><th>Pads</th><th>Note</th></tr>
+<tr><td>CHROM, and TRIG or another mode</td><td>60 = the part's pitch, one semitone per key</td></tr>
+<tr><td>SLICE</td><td>36 = slice 1, 37 = slice 2...</td></tr>
+<tr><td>SLOT</td><td>36 = slot 1, 37 = slot 2... (up to slot 92)</td></tr>
+</table>
+<p><strong>Scale</strong> (<strong>right-click CHROM</strong>): SCAL and ROOT of the selected track, stored in the part (they are the same ones the MIDI machine's arpeggiator uses). Scales: MAJ, MIN, DOR, PHRY, LYD, MIXO, HMIN, MPEN, mPEN, BLUE, WHOL; OFF by default. The CHROM pads are then <strong>folded</strong>: the first plays the root, the next ones play the notes of the scale in order, without gaps; the octaves of the root are lit. On the MIDI keyboard, a key outside the scale plays the scale note just below. C = the sample's original pitch. Trigs already written do not change.</p>
+<p>Velocity sets the volume; the note lasts until you release it. With a step selected and the CHROM, SLICE or SLOT pads on screen, the note is locked on the step, like a pad. A track set to <strong>IN</strong> keeps its own behaviour (see chapter 16).</p>
+<p>In Standalone, first enable the keyboard: <strong>Options</strong> &gt; <strong>Audio/MIDI Settings</strong> &gt; <strong>Active MIDI inputs</strong>. In a DAW, route the keyboard to the HEXADECA track.</p>
+<img alt="CHROM mode" src="images/10-chrom.png">
+<img alt="SLOT mode" src="images/18-slot.png">
+<p><strong>FILL</strong> turns on Fill mode for as long as it is held; <strong>Shift + click</strong> or the <strong>W</strong> key latches it.</p>
+<h2 id="s14">14. Thru, Neighbor, Pickup and MIDI machines</h2>
+<p>Choose the machine with <strong>MACH</strong> (SETUP sub-page of the SRC page). It is part of the part; the track's sample is kept. <strong>VOL</strong> and <strong>PAN</strong> set the level.</p>
+<p><strong>Audio input.</strong> Stereo, A (left) and B (right). In a DAW: the plugin's <strong>sidechain</strong> input. In Standalone, it is <strong>muted at first</strong>: Options &gt; Audio/MIDI Settings, untick <strong>Mute audio input</strong> (beware of feedback).</p>
+<ul>
+<li><strong>Thru</strong>: the input goes through the track (<code>IN</code>: A B, A, B, A+B, or C D, C, D, C+D, with its volume <code>IVOL</code>); a second input can be added (<code>IN2</code>, <code>IVL2</code>; <code>-</code>: none). Without trigs, it is always open; with trigs, each trig opens the gate for the length of the Gate.</li>
+<li><strong>Neighbor</strong>: takes the output of the previous track, which leaves the main mix. T1 set to Neighbor stays silent.</li>
+<li><strong>Pickup</strong>: a looper (below).</li>
+<li><strong>MIDI</strong>: a track with no sound of its own that plays an external instrument or the DAW's MIDI (further down).</li>
+</ul>
+<h3>The Pickup looper</h3>
+<img alt="Track set to Pickup" src="images/19-pickup.png">
+<table><tr><th>Key</th><th>Effect</th></tr>
+<tr><td>REC1</td><td>Record; after that, alternate between overdub and <strong>REPLACE</strong> (the input replaces the loop). Loop stopped: new recording</td></tr>
+<tr><td>REC2</td><td>End the recording or overdub and keep playing; otherwise stop or restart</td></tr>
+<tr><td>REC3</td><td>Clear</td></tr>
+<tr><td>Shift + REC3</td><td>Double the loop</td></tr>
+</table>
+<p>The source, length, key mode, fades and quantization come from the track's <strong>recording settings</strong> (chapter 15). When RLEN is reached, overdub follows on, unless you pressed REC2 first.</p>
+<table><tr><th>Name (SRC page)</th><th>Setting</th></tr>
+<tr><td>DIR</td><td>Direction: FWD, REV, PING</td></tr>
+<tr><td>LEN</td><td>Length of a slave loop: X1 to X64 times the master loop</td></tr>
+<tr><td>GAIN</td><td>How much of the loop is kept on each overdub pass</td></tr>
+<tr><td>OP</td><td><strong>DUB</strong>: overdub; <strong>GAIN</strong>: only the volume changes</td></tr>
+<tr><td>MON</td><td>Input monitoring: AUTO, ON, OFF</td></tr>
+<tr><td>PTCH</td><td>-12 to +12 semitones (changes the speed); no overdub unless it is 0</td></tr>
+</table>
+<p><strong>Live waveform</strong>: the track's screen shows the loop. While recording, it is red, stretches as you record, and a white line marks the end. During playback, a white line follows the playhead; its tip and the chevrons at the bottom right (<code>&gt;&gt;&gt;</code> or <code>&lt;&lt;&lt;</code>) show the direction (DIR: REV, or the way back in PING). Below the title are the MON state and the direction.</p>
+<p><strong>MON ON / OFF</strong>: a button at the top right of the screen (SRC page of a Pickup) turns input monitoring off or back on during recording (OFF &lt;-&gt; AUTO).</p>
+<p>The first Pickup to record is the <strong>master</strong>; the following ones last LEN times its loop and start in phase. A loop lasts 60 seconds at most and is not saved.</p>
+<h3>The MIDI machine</h3>
+<p>With <strong>MACH = MIDI</strong> (SETUP sub-page of the SRC page), the track no longer makes sound: its trigs go out as <strong>MIDI</strong> (chord, velocity, length, arpeggio, controllers). The mixer, filter and audio effects no longer apply to it. The pages change name: <strong>SRC becomes NOTE, AMP becomes ARP, FX1 and FX2 become CTRL1 and CTRL2</strong> (LFO stays LFO, with MIDI destinations). The settings of a trig can be locked like any others (p-locks), but <strong>not in scenes</strong>.</p>
+<img alt="MIDI machine: NOTE" src="images/34-midi-note.png">
+<p><strong>NOTE</strong> (NOTE page): the chord each trig plays.</p>
+<table><tr><th>Name</th><th>Setting</th></tr>
+<tr><td>NOTE</td><td>Root note (60 = C3)</td></tr>
+<tr><td>VEL</td><td>Velocity, 0 to 127 (0: no note)</td></tr>
+<tr><td>LEN</td><td>Length, in steps; <strong>INF</strong>: the note lasts until the next trig or until playback stops</td></tr>
+<tr><td>NOT2, NOT3, NOT4</td><td>Added notes, offset from the root in semitones (<code>-</code>: none): a chord of up to 4 notes</td></tr>
+</table>
+<p><strong>NOTE SETUP</strong> (part settings, never locked): <strong>CHAN</strong> (MIDI channel: <strong>TRK</strong> uses the track's channel in the mixer, 1 to 16, or OFF: nothing is sent), <strong>BANK</strong>, <strong>SBNK</strong> and <strong>PROG</strong> (bank, sub-bank and program, sent when the pattern moves to another part, on loading and on stop; OFF: nothing).</p>
+<p><strong>ARP</strong> (ARP page): the arpeggiator.</p>
+<img alt="MIDI machine: ARP" src="images/35-midi-arp.png">
+<table><tr><th>Name</th><th>Setting</th></tr>
+<tr><td>TRAN</td><td>Transpose, in semitones; also applies without the arpeggiator</td></tr>
+<tr><td>LEG</td><td>Legato: ON, the next note starts before the previous one ends; OFF, the previous one is cut first</td></tr>
+<tr><td>MODE</td><td>OFF, TRUE (order of the chord), UP, DOWN, CYCL (up then down), SHFL (order shuffled on each cycle), RAND (random)</td></tr>
+<tr><td>SPD</td><td>Speed in 1/24 of a quarter note: 6 = sixteenth note, 12 = eighth note</td></tr>
+<tr><td>RNGE</td><td>1 to 4 octaves; after each cycle, +1 octave, then back</td></tr>
+<tr><td>NLEN</td><td>Length of the arpeggiated notes, same units as SPD</td></tr>
+</table>
+<p>The arpeggio lasts for <strong>LEN</strong> (NOTE page) or until the next trig. <strong>ARP SETUP</strong> sets <strong>ALEN</strong> (1 to 16 steps), the scale <strong>SCAL</strong> (OFF, MAJ, MIN, DOR, PHRY, LYD, MIXO, HMIN, MPEN, mPEN, BLUE, WHOL) and its root <strong>ROOT</strong>; the scale also corrects notes played without the arpeggiator. In the window, <strong>click a step</strong> to turn it on or off (a step that is off is a rest) and <strong>drag vertically</strong> to set its offset in semitones (± 24). The window is the <strong>SETUP</strong> sub-page of the ARP page.</p>
+<img alt="ARP SETUP" src="images/37-facade-midi-pas.png">
+<p><strong>CTRL1 and CTRL2</strong>: pitch bend, aftertouch and 10 controllers.</p>
+<img alt="MIDI machine: CTRL1" src="images/36-midi-ctrl.png">
+<table><tr><th>Page</th><th>Settings</th></tr>
+<tr><td>CTRL1</td><td>PB (pitch bend), AT (aftertouch), CC1 to CC4</td></tr>
+<tr><td>CTRL2</td><td>CC5 to CC10</td></tr>
+</table>
+<p>Each setting is <strong>OFF</strong> by default: nothing is sent. As soon as you turn the encoder, the value goes out, then again whenever it changes (a p-lock on a step, an LFO). The <strong>CC numbers</strong> are set in <strong>CTRL SETUP</strong>: press CTRL1 / CTRL2 again; they are 16 to 25 by default.</p>
+<p>An LFO of a MIDI track can target <strong>PB, AT, CC1 to CC10</strong> or <strong>VEL</strong> (the velocity of the notes); a depth of 100% equals ± 64.</p>
+<p>When playback stops, the current notes are cut. Not there yet: recording notes and CCs, arpeggiating incoming notes, MIDI learn for the CC numbers, MIDI export of the chord and arpeggio.</p>
+<h2 id="s15">15. Live sampling: the recorders</h2>
+<p>Each track has a <strong>recorder</strong> (R1 to R16). A FLEX track plays it back like a sample: choose <strong>R1..R16</strong> in the last page of the slots.</p>
+<ul>
+<li><strong>REC1</strong>: record from the next boundary; <strong>REC2</strong>: finish; <strong>REC3</strong>: clear.</li>
+<li>The <strong>REC1</strong> key is <strong>red only while recording</strong>. With the default settings (QREC = PTN, RLEN = 16), during playback it stays half lit until the start of the pattern, then turns red for 16 steps.</li>
+<li><strong>Shift + REC1</strong> / <strong>Shift + REC2</strong>: the track's cells add <strong>recording trigs</strong> (red dot, REC on), and the screen shows the two setting pages. Press a page key to leave.</li>
+</ul>
+<img alt="Recording trigs" src="images/13-rec.png">
+<table><tr><th>Name</th><th>Setting</th></tr>
+<tr><td>IN</td><td>Input: A B (stereo), A, B, A+B, or <code>-</code></td></tr>
+<tr><td>RLEN</td><td>Length in steps, 1 to 64, or <code>MAX</code></td></tr>
+<tr><td>TRIG</td><td><strong>ONE</strong>: each press of REC1 starts again; <strong>ONE2</strong>: a second press ends it; <strong>HOLD</strong>: for as long as REC1 is held</td></tr>
+<tr><td>SRC3</td><td>Added internal source: <code>-</code>, MAIN, T1 to T16 (recorders only)</td></tr>
+<tr><td>LOOP</td><td>Slot Ri loops when played</td></tr>
+<tr><td>QREC</td><td>Recording quantization: OFF, 1/16, 1/4, BAR, PTN</td></tr>
+<tr><td>FIN, FOUT</td><td>Fade in and fade out, in steps; FOUT is added after the length</td></tr>
+<tr><td>AB</td><td>Monitoring level of a Pickup's input</td></tr>
+<tr><td>QPL</td><td>Play and stop quantization of a Pickup</td></tr>
+</table>
+<p>A recording trig restarts the recorder from the beginning, before the trigs of the same step; it follows the condition and micro-timing. Playback must be running. Recordings are not saved.</p>
+<h2 id="s16">16. Mixer, outputs and MIDI</h2>
+<p>On each row: <strong>M</strong>, <strong>S</strong> and the track's level; at the top, <strong>MASTER</strong>. <strong>MIX</strong> opens the mixer:</p>
+<img alt="Mixer" src="images/16-mixer.png">
+<table><tr><th>Control</th><th>Role</th></tr>
+<tr><td>Encoder</td><td>Balance (double-click: centre)</td></tr>
+<tr><td>AUTO / MAIN / SEP / BOTH</td><td>Routing to the main mix or the separate output</td></tr>
+<tr><td>POST / PRE</td><td>Where the separate output is taken from</td></tr>
+<tr><td>CH</td><td>The track's MIDI channel, for output and input (drag; double-click: the track's number)</td></tr>
+<tr><td>IN</td><td>The track plays incoming MIDI notes (<strong>Shift + click</strong>: all tracks)</td></tr>
+<tr><td>LEN</td><td>The track's own length (drag; <code>=</code>: the pattern's; double-click: back to it)</td></tr>
+<tr><td>SWING, SCALE</td><td>The pattern's swing (50 to 75%) and scale</td></tr>
+<tr><td>CHAIN, INF</td><td>Pattern chaining: <code>CHAIN END</code> (at the end) or after N steps (drag; double-click: end); <strong>INF</strong>: infinite master length (the pattern loops; a requested change applies at the end of its length, or after N steps if chaining is set)</td></tr>
+<tr><td>Right-hand box of a column</td><td>The track's own speed (1/8x to 2x); <code>=</code>: the pattern's. Drag, double-click to go back to the pattern</td></tr>
+<tr><td>GAIN AB / CD</td><td>Volume of inputs A B and C D (from -inf to +12 dB), before the machines, the recorders and direct monitoring</td></tr>
+<tr><td>DIR AB / CD</td><td>Direct monitoring of the input into the main mix (0 to 127, before the master track and the master level)</td></tr>
+<tr><td>SW</td><td>The track's own swing; <code>SW =</code>: the pattern's. Drag (below 50: <code>=</code>), double-click to go back to the pattern</td></tr>
+<tr><td>KEYS</td><td>MIDI keyboard that plays like the pads (chapter 13)</td></tr>
+</table>
+<p>The mixer shows <strong>8 tracks at a time</strong>: <strong>1-8</strong> and <strong>9-16</strong>, at the top, switch groups.</p>
+<p><strong>Separate outputs</strong>: one main stereo output, one per track (16), then the <strong>Cue</strong> output (the 18th; it was the 12th before the 16-track version: a DAW project that used it must be rewired). When the DAW enables a track's output, the track leaves the mix (AUTO routing). Mute and solo cut the sound, not the MIDI notes.</p>
+<p><strong>Master track</strong>: <strong>right-click the project name</strong> &gt; <code>T16 master track</code> (an option, off by default: T16 is otherwise an ordinary track). T16 no longer plays a sample: the main mix of the other tracks goes through its filter, EQ, two effects, level and balance, then through MASTER. Its trigs only control this processing (p-locks, scenes, LFOs) and still go out as MIDI; CHROM and SLICE do not play it. Tracks routed only to their separate output do not go through it. A project made before the 16-track version, with T10 as master, opens with that processing on T16.</p>
+<p><strong>MIDI output</strong>: each trig sends a note on its track's channel (note 60 + PTCH, velocity from VOL).</p>
+<p><strong>MIDI learn</strong>: right-click the crossfader, MASTER, a small level encoder or an encoder A to F, then <strong>MIDI learn</strong>, and move a control. <strong>Esc</strong> cancels, <strong>Forget</strong> removes it. Encoders A to F follow the page shown.</p>
+<p><strong>MIDI IN</strong> (<strong>IN</strong> box in the mixer): the track plays the notes received on its CH channel, and its trigs are ignored (dimmed cells, <strong>MIDI</strong> label). Note 60: original pitch; sliced track: note 36 = slice 1. Velocity sets the volume, and the note lasts until it is released. An exported clip (chapter 19) can be played back this way; p-locks other than pitch, volume and slice do not follow. In the DAW, send the MIDI track to the HEXADECA track and keep the channels. Notes received by the other tracks are ignored, unless <strong>KEYS</strong> is set (chapter 13).</p>
+<h2 id="s17">17. Banks, patterns, parts and chains</h2>
+<p>There are <strong>16 banks</strong> (A to P) of <strong>16 patterns</strong> and <strong>4 parts</strong>. A pattern holds the trigs and its length; a part holds the sounds of the 16 tracks and the 16 scenes.</p>
+<ul>
+<li><strong>PATTERN screen</strong>: menu of banks and patterns (<code>*</code>: contains trigs). <strong>BANK</strong> and <strong>PTN</strong> make the same choice with the pads (section 23). During playback, the change waits for the end of the pattern.</li>
+<li><strong>PART key</strong>: the pattern's part (<code>*</code>: changed since its last Save). <strong>Click</strong> (or <strong>P + 1..4</strong>): choose part 1 to 4. <strong>Right-click</strong>: menu to store it (<strong>Save</strong>), recall it (<strong>Reload</strong>), copy, paste or clear it. <strong>SAVE</strong> and <strong>RELOAD</strong>, at the top, do the first two.</li>
+</ul>
+<img alt="Part menu" src="images/22-menu-part.png">
+<ul>
+<li><strong>Shift + ○ / ▷ / □</strong>: copy, clear, paste the pattern.</li>
+<li><strong>A single step</strong>: select it (right-click), then <strong>Ctrl+C</strong> or <strong>Shift + ○</strong> to copy, <strong>Ctrl+V</strong> or <strong>Shift + □</strong> to paste onto another selected step, even on another track; <strong>Shift + ▷</strong> clears it. The whole step is copied: trig, p-locks, condition, micro-timing.</li>
+</ul>
+<h3>Tempo</h3>
+<p>By default, the project has a single tempo. <strong>Right-click the project name</strong> &gt; <code>One tempo per pattern</code> gives each pattern its own: TAP and the PROJECT box then set the pattern shown, and the tempo changes at the end of the pattern. In a DAW with <strong>Sync</strong>, the DAW's tempo is used.</p>
+<p><strong>Sync tempo with DAW</strong> (same menu, ticked by default, saved with the project): when unticked, HEXADECA plays in the DAW at the tempo of the project or pattern, which you can set as in Standalone, and the PROJECT screen shows <code>INT</code>. The DAW still starts and stops playback, but its position is ignored: each Play starts from the first step, and looping or moving the cursor during playback changes nothing. In Standalone, the line is greyed out.</p>
+<h3>Chains</h3>
+<p><strong>CHAIN</strong>, then click the pads of the patterns in order (<strong>PAGE</strong> changes bank), and <strong>YES</strong> to confirm. <strong>NO</strong> removes the last one. <strong>Shift + click</strong> CHAIN stops the chain.</p>
+<img alt="Entering a chain" src="images/12-chaine.png">
+<h2 id="s18">18. Projects and saving</h2>
+<p>In a DAW, the song keeps everything. <strong>Click the project name</strong> (top of the PROJECT screen) to open the project menu:</p>
+<img alt="Project menu" src="images/17-menu-projet.png">
+<ul>
+<li><strong>New project (empty)</strong>, <strong>New project (demo)</strong>, <strong>Open...</strong>, <strong>Save</strong>, <strong>Save as...</strong>: a project is a <code>.dtpj</code> file, which you can use in any DAW and in Standalone. <strong>Shift + click</strong> the name: save right away.</li>
+<li><strong>Right-click the name</strong>: master track, Sync with the DAW, tempo per pattern, metronome and count-in, sample search folders.</li>
+<li><strong>Missing sample</strong>: project menu &gt; Locate missing samples, then choose the folder to search.</li>
+</ul>
+<p>Tip: keep the samples in a subfolder next to the <code>.dtpj</code>.</p>
+<h3>Importing a project from an external sampler</h3>
+<p><strong>Project menu &gt; Import external Set project...</strong>, then choose the project folder (the one that contains <code>project.work</code>). If the Set's <code>AUDIO</code> folder is not next to it, HEXADECA asks for it (<strong>Cancel</strong>: import without the samples). The original files are not changed.</p>
+<ul>
+<li><strong>Imported</strong>: tempo, banks, patterns and lengths; trigs, <strong>recording trigs</strong> included; locks for pitch, RATE, sample, slice (with the tracks' SLICE mode), balance, filter, reverb and LFO; <strong>AMP page</strong> and <strong>track volumes</strong> (approximate values: check by ear); delay with its SEND and p-locks; trig <strong>conditions</strong> and <strong>micro-timing</strong>; machines and slots; samples with their tempo, gain, loop, stretch, trim and slices; the part's RATE; scenes (pitch, RATE, Lo-Fi); effect types, and the Lo-Fi settings with their p-locks; <strong>swing</strong> (the pattern's, and that of tracks with a different one; 75% at most); <strong>retrig</strong>, <strong>trig repeats</strong> (TRIG COUNT) and <strong>slide</strong>; <strong>trigless trigs</strong> and <strong>one-shots</strong> (assumed reading: never seen in the test projects); <strong>filter</strong> (BASE: high-pass, WIDTH: low-pass through HCUT); <strong>reverb</strong> (time, tone, mix or send); <strong>LFOs</strong> (speed, depth, destination, shape, mode); master track. Filter, reverb and LFOs are <strong>approximate</strong>: check by ear.</li>
+<li><strong>Recording trigs</strong>: REC1 (inputs A/B), REC2 (C/D, imported on A/B), REC3 (internal source, imported on the main mix). A "once" trig becomes a <strong>one-shot</strong> recording trig. The recorder settings stay at their defaults. The mapping is deduced from the files: check it after importing.</li>
+<li><strong>Level</strong>: <strong>MASTER</strong> is lowered by 6 dB on import (headroom against clipping); raise it if the project is too quiet.</li>
+<li><strong>Samples not in the Set</strong>: searched for by name in the search folders (right-click the project name) during the import. Add these folders <strong>before</strong> importing, to keep the samples' tempo, trim and slices.</li>
+<li><strong>Not imported</strong>: settings of the other effects, the other p-locks, swing trigs chosen step by step, the filter's 24 dB slope and distortion, drawn LFO shapes, recorder settings, arrangements, MIDI tracks.</li>
+</ul>
+<p>A report appears at the end and counts what was left out. The imported project is not saved yet.</p>
+<h2 id="s19">19. MIDI export</h2>
+<p>The <strong>MIDI</strong> key outputs the pattern's notes: <strong>drag</strong> it to a DAW track or a folder, or <strong>click</strong> it for the menu (Export .mid file..., all tracks or the selected one, whole chain, number of passes). <strong>Shift</strong> while dragging: the selected track only.</p>
+<p>The file contains one note per trig, per TCNT start and per retrig repeat (swing, micro-timing, conditions, Gate), pitch and velocity with p-locks and scenes, and slices from C1 up. Lock trigs and recording trigs are not exported.</p>
+<h2 id="s20">20. Shortcuts</h2>
+<p>The letters are those of an AZERTY keyboard.</p>
+<table><tr><th>Action</th><th>Shortcut</th></tr>
+<tr><td>Play / stop (internal clock); cancel the count-in</td><td>Space</td></tr>
+<tr><td>Select track T1 to T12 (with Shift: mute; with Ctrl: solo)</td><td>F1 to F12</td></tr>
+<tr><td>Play tracks T1 to T16 (REC off)</td><td>A to I, Q to K</td></tr>
+<tr><td>Type the tempo (outside a DAW)</td><td>double-click the tempo line</td></tr>
+<tr><td>Undo / redo</td><td>Ctrl+Z / Ctrl+Y</td></tr>
+<tr><td>Copy / paste the selected step</td><td>Ctrl+C / Ctrl+V</td></tr>
+<tr><td>Steps or pads 1 to 8</td><td>A Z E R T Y U I</td></tr>
+<tr><td>Steps or pads 9 to 16</td><td>Q S D F G H J K</td></tr>
+<tr><td>Next / previous mode (grid view): TRIG, CHROM, SLICE, SLOT, FREEZE</td><td>Shift + → / Shift + ←</td></tr>
+<tr><td>TRIG MODE menu</td><td>Shift + ↑ / Shift + ↓</td></tr>
+<tr><td>Grid &lt;-&gt; hardware panel</td><td>Shift + X</td></tr>
+<tr><td>Choose part 1 to 4</td><td>P + 1 to 4</td></tr>
+<tr><td>PRESET / KIT</td><td>L</td></tr>
+<tr><td>Condition of the selected step</td><td>Up / down arrows</td></tr>
+<tr><td>Rearm the one-shots (with Shift: disarm)</td><td>Enter</td></tr>
+<tr><td>Micro-timing of the selected step</td><td>Left / right arrows</td></tr>
+<tr><td>Clear the step's p-locks</td><td>Delete or Backspace</td></tr>
+<tr><td>Leave a selection or a mode</td><td>Esc</td></tr>
+<tr><td>Latched Fill mode</td><td>W</td></tr>
+<tr><td>Freeze (held; with Shift: latched)</td><td>M</td></tr>
+<tr><td>New, open, save, save as (Standalone)</td><td>Ctrl+N, Ctrl+O, Ctrl+S, Ctrl+Shift+S</td></tr>
+</table>
+<p>Each step's letter is shown next to its number; it acts on the selected track and the step page shown. In REAPER, if the keys trigger REAPER commands, tick <strong>Send all keyboard input to plug-in</strong> (right-click the title bar of the FX window).</p>
+<p>The shortcuts need the HEXADECA window to have the focus; some DAWs keep the keyboard (F keys included) for themselves.</p>
+<h2 id="s21">21. What is not available yet</h2>
+<ul>
+<li>Saving and editing recordings and loops.</li>
+<li>On a Pickup: time-stretch (TSTR), an internal source, and setting the sequencer's tempo from the master loop.</li>
+<li>Looper keys that can be controlled from a MIDI controller.</li>
+<li>On the MIDI machine: recording notes and CCs, arpeggiating incoming notes, MIDI learn for the CC numbers, and importing the MIDI tracks of an external project.</li>
+<li>The SPRING REVERB and DARK REVERB effects (greyed out in the list).</li>
+<li>Volume and output of the metronome.</li>
+</ul>
+<h2 id="s22">22. Troubleshooting</h2>
+<table><tr><th>Symptom</th><th>What to check</th></tr>
+<tr><td>No sound</td><td>Is playback running? Are MASTER and the levels up? Is the track muted, or another one soloed? In Standalone, is an audio output selected?</td></tr>
+<tr><td>A track is silent</td><td>Is a sample loaded, without an error? Are there trigs? Is a condition blocking them?</td></tr>
+<tr><td>A track has disappeared from the mix</td><td>Is its separate output enabled in the DAW? Is the next track set to Neighbor? Is the routing SEP?</td></tr>
+<tr><td>Nothing on a Thru or Pickup track, or an empty recorder</td><td>Is the input connected (sidechain) or unmuted (Mute audio input)?</td></tr>
+<tr><td>The plugin does not appear</td><td>Is the file in the VST3 folder? Did you run the plugin scan again?</td></tr>
+<tr><td><code>sample(s) missing</code></td><td>Project menu &gt; Locate missing samples.</td></tr>
+<tr><td>The DAW refuses the dragged MIDI file</td><td>Click MIDI &gt; Export .mid file..., then import it.</td></tr>
+</table>
+<h2 id="s23">23. The hardware panel (second interface)</h2>
+<img alt="The hardware panel" src="images/24-facade.png">
+<p>Each setting box on the screen, above its encoder, shows the <strong>letter</strong> (A to F), the setting's <strong>full name</strong>, its value and a <strong>bar</strong> that gives its position (locked value: outlined box; the bar starts from the middle for signed settings such as PITCH or PAN). SEND and HCUT, which have no encoder, have no letter.</p>
+<p>The hardware panel is the same panel with <strong>16 pads</strong> in <strong>two rows of 8</strong> in place of the grid, like the rows A to I and Q to K of the keyboard. <strong>Right-click PROJECT &gt; Interface &gt; Hardware panel</strong> (or <strong>Grid</strong> to go back), or <strong>Shift + X</strong>. The switch needs no restart, even during playback; the choice is remembered on the computer.</p>
+<p>The functions in the previous sections stay the same; this section only covers what changes.</p>
+<h3>Tracks, pages and encoders</h3>
+<ul>
+<li><strong>The 16 boxes on the screen</strong> (with their meters): click to select the track, Shift + click to mute, Ctrl + click to solo, right-click for Cue. The box shows <strong>M</strong>, <strong>S</strong>, <strong>C</strong> or <strong>MST</strong>.</li>
+<li><strong>TRACKS</strong> (<strong>PAD MODE</strong> menu, to the left of the pads): the 16 pads become <strong>T1 to T16</strong>, with the same gestures; a click selects and plays the track.</li>
+</ul>
+<img alt="TRACKS on the hardware panel, T16 as master track" src="images/32-facade-tracks.png">
+<ul>
+<li><strong>Page keys</strong> (to the left of the screen): SRC, AMP, LFO, FX1, FX2. Press again for the next sub-page (SETUP, TRIG, LFO1 to 3, DESIGN). On <strong>FX1</strong> and <strong>FX2</strong>, pressing again opens the <strong>effect list</strong>; the filter and EQ are chosen in the FX1 list.</li>
+<li><strong>LEVEL</strong> (top right): the level of the selected track (drag, Shift: fine, double-click: 0 dB, right-click: MIDI learn).</li>
+<li><strong>Encoders</strong>: drag (Shift: fine), double-click for the default value or to remove a lock, right-click for MIDI learn. The same gestures work on the six settings on the screen, except double-click: there, it lets you type a value.</li>
+</ul>
+<h3>Changing pattern: PTN and BANK</h3>
+<p>To the right of the screen, <strong>PTN</strong> turns the pads into patterns <strong>1 to 16</strong> and <strong>BANK</strong> into banks <strong>A to P</strong>. For a pattern in the same bank: <strong>PTN</strong>, then a pad. For another bank: <strong>BANK</strong>, the bank's pad, <strong>PTN</strong>, then the pattern's pad. During playback, the chosen pattern starts at the end of the one playing: the <strong>PATTERN</strong> screen (at the top) keeps the current pattern and flashes <strong>NEXT</strong> followed by the next one. Fully lit: the bank or pattern chosen; pale: those that have trigs; outline: what is playing. <strong>Esc</strong>, or pressing the key again, cancels.</p>
+<img alt="NEXT: the pattern waiting" src="images/30-facade-next.png">
+<h3>The pads and the ○ key (REC)</h3>
+<p><strong>With ○ off, the pads play:</strong></p>
+<ul>
+<li>in <strong>TRACKS</strong>, the pads play tracks T1 to T16;</li>
+<li>in <strong>CHROM</strong>, <strong>SLICE</strong> and <strong>SLOT</strong>, they play the selected track (semitones, slices, samples).</li>
+</ul>
+<p>There are only <strong>16 pads</strong>. <strong>PAGE</strong> goes to the next 16 slices or slots; in CHROM, it changes octave.</p>
+<img alt="CHROM: 16 semitones" src="images/26-facade-chrom.png">
+<p><strong>With ○ on ("Grid rec"), the key lights up red and the pads are the 16 steps</strong> of the selected track, or its recording trigs after Shift + REC1:</p>
+<img alt="REC on: the pads are steps" src="images/25-facade-pas.png">
+<ul>
+<li>click or drag: add or remove trigs; Shift + click: the pattern ends on that step; <strong>PAGE</strong>: the next 16 steps;</li>
+<li>right-click: select the step (p-locks, condition, micro-timing); Ctrl + right-click: several steps;</li>
+<li>with a step selected, then <strong>CHROM</strong>, <strong>SLICE</strong> or <strong>SLOT</strong>: the pads play, and lock what they play on the step; right-clicking a pad leaves the step.</li>
+</ul>
+<p><strong>Live recording</strong> (notes written to the steps during playback): Ctrl + click ○, or <strong>Shift + R</strong>, or right-click ○ &gt; <strong>Live recording</strong>. The light flashes; click ○ to stop. Shift + click ○ copies the pattern, Shift + click ▷ clears it, Shift + click □ pastes it.</p>
+<p>The keyboard keys (A to I, Q to K) do the same as the pads, in every mode; the letter is written on each pad.</p>
+<p><strong>On the keyboard</strong> (the letter is written on the key):</p>
+<table><tr><th>Key</th><th>Effect</th><th>With Shift</th></tr>
+<tr><td>C</td><td>○: Grid rec</td><td></td></tr>
+<tr><td>V</td><td>REC1: record (held in HOLD mode)</td><td>REC 1 settings</td></tr>
+<tr><td>B</td><td>REC2: stop</td><td>REC 2 settings</td></tr>
+<tr><td>N</td><td>REC3: clear</td><td>looper: doubles the loop</td></tr>
+</table>
+<p><strong>Shift + R</strong> is still live recording.</p>
+<p><strong>REC on</strong> ("Grid rec" or live recording): hold a step's letter with <strong>Shift</strong> and turn an encoder to place a p-lock on that step. <strong>REC off</strong>: nothing creates or locks a step.</p>
+<h3>The screen</h3>
+<p>From top to bottom: the <strong>memory meter</strong> (RAM used by Flex samples and recordings, and what is left of the 1 GiB budget), the track, the sub-page, the pattern and tempo, the 16 tracks, the waveform or LFO, the page's six settings, then:</p>
+<ul>
+<li>with a step selected: its condition (click for the list, or <strong>&lt;</strong> and <strong>&gt;</strong>), micro-timing, <strong>TRIGLESS</strong>, <strong>1SHOT</strong>, <strong>SLIDE</strong> and <strong>CLEAR</strong>;</li>
+<li>otherwise: the messages (at rest, the track, its sample, the pattern, the part and what the pads do). In scene mode, <strong>DEL LOCKS</strong> removes the track's locks in the scene.</li>
+</ul>
+<p>At the very bottom of the screen is the help for whatever the mouse is over (with a step selected, the messages take its place).</p>
+<p>The <strong>TRIG MODE</strong>, <strong>PART</strong> and <strong>PRESET / KIT</strong> menus and the preset browser fit in the screen. In <strong>PRESET / KIT</strong>, presets are on the left and kits on the right; <strong>↑</strong> and <strong>↓</strong> move through the list, <strong>←</strong> and <strong>→</strong> change column.</p>
+<h3>Mixer, slots and sample editor</h3>
+<p>These three views open large, over the screen, the encoders and the right-hand column. <strong>MIX</strong> (or <strong>DONE</strong>, or a page key) closes them. The crossfader, the transport and the bottom section stay available.</p>
+<p><strong>MIX</strong>: the mixer of section 16, with the level, mute (<strong>M</strong>) and solo (<strong>S</strong>) of the 8 tracks shown below it (<strong>1-8</strong> / <strong>9-16</strong>).</p>
+<img alt="Mixer" src="images/27-facade-mixer.png">
+<p><strong>SLOTS</strong>, <strong>LOAD</strong> and <strong>EDIT</strong>, above the waveform in the SRC pages, open the slot list, load a file and open the sample editor. Double-clicking the waveform also opens the editor. To lock a sample on a step: ○, right-click the step, <strong>SLOTS</strong>, then click the slot. While the list or the editor is open, the pads play, even with ○ on.</p>
+<img alt="Slot list" src="images/28-facade-slots.png">
+<img alt="Sample editor" src="images/29-facade-editeur.png">
+<h3>Differences from the grid</h3>
+<p>The grid shows the steps of 8 tracks at a time, with the level, mute and solo of each row; the hardware panel shows the steps of the selected track on its 16 pads. Everything else is identical.</p>
+</body>
+</html>

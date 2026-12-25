@@ -1,0 +1,151 @@
+# Noyau DecaTrack : C++20 pur, AUCUNE dépendance à JUCE.
+add_library(decatrack_core STATIC
+    src/Version.cpp
+    src/Transport.cpp
+    src/rt/AudioThreadLog.cpp
+    src/serial/ByteStream.cpp
+    src/live/LiveTrack.cpp
+    src/live/Looper.cpp
+    src/live/LooperRender.cpp
+    src/live/LooperMemory.cpp
+    src/live/LiveRack.cpp
+    src/live/Recorder.cpp
+    src/live/RecorderRack.cpp
+    src/model/Project.cpp
+    src/model/ProjectWriter.cpp
+    src/model/ProjectReader.cpp
+    src/model/PatternFormat.cpp
+    src/model/PartFormat.cpp
+    src/model/MasterMigration.cpp
+    src/model/TrigCondition.cpp
+    src/model/MixFormat.cpp
+    src/model/SampleFormat.cpp
+    src/model/PresetFormat.cpp
+    src/model/Scene.cpp
+    src/model/ProjectHistory.cpp
+    src/model/ProjectFile.cpp
+    src/render/OfflineRenderer.cpp
+    src/render/TestToneGenerator.cpp
+    src/render/SamplerProcessor.cpp
+    src/render/SamplerNote.cpp
+    src/render/SamplerFx.cpp
+    src/render/SamplerLfo.cpp
+    src/render/SamplerSlide.cpp
+    src/render/SamplerScenes.cpp
+    src/render/SamplerLive.cpp
+    src/render/SamplerInput.cpp
+    src/render/SamplerTrigQuant.cpp
+    src/render/SamplerTrigless.cpp
+    src/render/Metronome.cpp
+    src/render/SamplePreview.cpp
+    src/render/PreviewClip.cpp
+    src/session/FileBrowser.cpp
+    src/render/SamplerPlay.cpp
+    src/render/SamplerMidiIn.cpp
+    src/render/SamplerMidiMachine.cpp
+    src/render/SamplerKeyboard.cpp
+    src/render/SamplerNoteRecord.cpp
+    src/render/SamplerRecord.cpp
+    src/session/SlotEditing.cpp
+    src/session/SliceEditing.cpp
+    src/session/TransientSlices.cpp
+    src/mod/Lfo.cpp
+    src/mod/TrackLfos.cpp
+    src/fx/Svf.cpp
+    src/fx/TrackFilter.cpp
+    src/fx/TrackEq.cpp
+    src/fx/FxMath.cpp
+    src/fx/FxKnobs.cpp
+    src/fx/TimeFx.cpp
+    src/fx/ModFx.cpp
+    src/fx/ColorFx.cpp
+    src/fx/FxSlot.cpp
+    src/fx/ToneFx.cpp
+    src/render/DemoProject.cpp
+    src/render/DemoKit.cpp
+    src/seq/Sequencer.cpp
+    src/seq/SequencerSchedule.cpp
+    src/seq/SequencerRepeats.cpp
+    src/seq/SequencerRecord.cpp
+    src/seq/ConditionState.cpp
+    src/seq/Playlist.cpp
+    src/mix/MixTargets.cpp
+    src/mix/Mixer.cpp
+    src/render/WavWriter.cpp
+    src/render/WavReader.cpp
+    src/render/RenderFiles.cpp
+    src/render/RenderCompare.cpp
+    src/sample/ByteSource.cpp
+    src/sample/AudioFileFormat.cpp
+    src/sample/WavParser.cpp
+    src/sample/AiffParser.cpp
+    src/sample/SampleData.cpp
+    src/sample/SampleCache.cpp
+    src/sample/StaticStream.cpp
+    src/sample/StaticStreamDisk.cpp
+    src/sample/SampleManager.cpp
+    src/sample/SampleOverview.cpp
+    src/external/SetFiles.cpp
+    src/external/SetImport.cpp
+    src/external/MissingSamples.cpp
+    src/external/ImportReport.cpp
+    src/external/ImportParts.cpp
+    src/external/ImportPatterns.cpp
+    src/external/ImportAmp.cpp
+    src/external/ImportLive.cpp
+    src/external/ImportDelay.cpp
+    src/external/ImportFxKnobs.cpp
+    src/external/ImportTone.cpp
+    src/external/ImportLfo.cpp
+    src/external/ImportTrigs.cpp
+    src/external/RexDwop.cpp
+    src/external/RexFile.cpp
+    src/session/PatternEditing.cpp
+    src/session/BankEditing.cpp
+    src/session/LockEditing.cpp
+    src/session/SceneEditing.cpp
+    src/session/TrigEditing.cpp
+    src/session/NoteRecording.cpp
+    src/session/ControlMapping.cpp
+    src/session/SetupMapping.cpp
+    src/session/ControlPages.cpp
+    src/session/KnobText.cpp
+    src/session/FxList.cpp
+    src/session/FxMapping.cpp
+    src/session/ProjectSession.cpp
+    src/session/ProjectFiles.cpp
+    src/session/SampleRelink.cpp
+    src/session/ProjectExport.cpp
+    src/session/PresetLibrary.cpp
+    src/session/PresetTransfer.cpp
+    src/session/SampleAttributes.cpp
+    src/session/SampleEdit.cpp
+    src/session/SampleSettingsFile.cpp
+    src/session/SampleSaving.cpp
+    src/session/RexImport.cpp
+    src/midi/MidiArp.cpp
+    src/midi/MidiControls.cpp
+    src/midi/MidiFile.cpp
+    src/midi/MidiMachine.cpp
+    src/midi/MidiSettings.cpp
+    src/midi/PatternExport.cpp
+    src/voice/VoiceMath.cpp
+    src/voice/AdsrEnvelope.cpp
+    src/voice/SampleVoice.cpp
+    src/voice/SampleVoiceRender.cpp
+    src/voice/TrackVoice.cpp)
+
+add_library(decatrack::core ALIAS decatrack_core)
+
+target_include_directories(decatrack_core PUBLIC include)
+target_compile_features(decatrack_core PUBLIC cxx_std_20)
+
+target_compile_definitions(decatrack_core
+    PUBLIC
+        DECATRACK_VERSION_STRING="${PROJECT_VERSION}")
+
+if(MSVC)
+    target_compile_options(decatrack_core PRIVATE /W4 /permissive- /utf-8)
+else()
+    target_compile_options(decatrack_core PRIVATE -Wall -Wextra -Wpedantic)
+endif()

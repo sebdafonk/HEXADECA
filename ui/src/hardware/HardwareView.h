@@ -1,0 +1,209 @@
+#pragma once
+
+#include "PanelAssets.h"
+#include "PanelRenderer.h"
+#include "PresetBrowser.h"
+#include "grid/InspectorView.h"
+
+#include <juce_gui_basics/juce_gui_basics.h>
+
+#include <optional>
+#include <vector>
+
+namespace decatrack
+{
+    class DecaTrackEditor;
+}
+
+namespace decatrack::ui
+{
+    // Seconde interface « façade matérielle » (docs/etudes/ihm-ecran.md) : un écran central, les six
+    // encodeurs dessous, le crossfader, le transport et les pads (docs/decisions/E6-facade-v2.md). Comme la grille,
+    // elle reprend l'état de l'éditeur et ses gestes : rien n'est tenu en double, on passe de l'une à
+    // l'autre à chaud. Positions : HardwareGeometry.h ; zones : HardwareView.cpp ; souris :
+    // HardwareInput.cpp et HardwareGestures.cpp ; dessin : HardwarePaint.cpp, HardwarePads.cpp et
+    // HardwareScreen.cpp.
+    class HardwareView final : public juce::Component
+    {
+    public:
+        explicit HardwareView (DecaTrackEditor&);
+        ~HardwareView() override;
+
+        void paint (juce::Graphics&) override;
+        void mouseDown (const juce::MouseEvent&) override;
+        void mouseDrag (const juce::MouseEvent&) override;
+        void mouseUp (const juce::MouseEvent&) override;
+        void mouseDoubleClick (const juce::MouseEvent&) override;
+        void mouseMove (const juce::MouseEvent&) override;
+        void mouseExit (const juce::MouseEvent&) override;
+        void mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails&) override;
+
+        int trackAt (juce::Point<float> basePos) const; // piste visée (fichiers déposés), ou -1
+        static juce::Rectangle<float> midiKeyBounds() noexcept;
+        int slotCellAt (juce::Point<float> basePos) const; // liste des slots ouverte : case visée, ou -1
+        void syncDeck(); // montre ou cache le grand écran (mixer, slots, éditeur de sample)
+
+        void syncPresets(); // HardwarePresetInput.cpp : saisie du nom et de la recherche
+
+        // HardwareMenu.cpp : menus TRIG MODE et PART.
+        bool handleMenuKey (const juce::KeyPress& key); // Maj + haut / bas, P, Entrée, Échap ; true : touche prise
+        bool pollMenu();                                // touches relâchées : applique ; true : à redessiner
+
+    private:
+        enum class Zone
+        {
+            None, Project, Tempo, Pattern, Undo, Redo, Skin, Chain, Mix, Save, Reload, Part, Master,
+            Page, Knob, Level, KeyPtn, KeyBank, SceneA, SceneB, Fader,
+            Copy, Play, Stop, Tap, Click, Fill, Freeze, KeyMode, KeyChrom, Rec, StepPage,
+            Pad,                                                // rangées du bas
+            SubPage, Strip, Cell, Graph, CondPrev, CondNext, MicroEarly, MicroLate, Slide, Trigless, OneShot, Clear, // écran
+            CondList, SceneClear, ScreenSlots, ScreenLoad, ScreenEdit, ScreenMonitor,
+            LevelKnob, MuteKey, SoloKey,                         // mixer
+            SeqGroup, SeqRuler, SeqTrack, SeqName, SeqMute, SeqSolo, SeqLevel, SeqStep, // séquenceur (vue grille)
+            PresetKit,                                          // touche PRESET / KIT
+            PresetBank, PresetRow, PresetItem, PresetChip, PresetOk, PresetCancel, PresetFooter, PresetBackground
+        };
+
+        struct Hit
+        {
+            Zone zone = Zone::None;
+            int index = 0;
+        };
+
+        enum class Menu { None, TrigMode, Part, PresetKit };
+
+        enum class Drag { None, Paint, Knob, Master, Tempo, Fader, Design, Level, ArpStep };
+
+        // Ce que font les pads du bas, selon le mode de l'éditeur. Steps : REC allumé ; Tracks : un pad par
+        // piste ; Play : les touches CHROM, SLICE, SLOT ; Patterns, Banks : touches PTN et BANK.
+        enum class Pads { Steps, Tracks, Play, Scene, Chain, Freeze, Patterns, Banks };
+
+        // Un sous-onglet de l'écran : une page d'encodeurs.
+        struct SubPage
+        {
+            juce::String name;
+            int page = -1;
+        };
+
+        float scale() const noexcept;
+        juce::Point<float> toBase (juce::Point<float>) const noexcept;
+        Hit hitAt (juce::Point<float> basePos) const;
+        juce::Rectangle<float> boundsOf (const Hit&) const;
+        juce::String hintFor (const Hit&) const;
+
+        Pads pads() const;
+        std::vector<SubPage> subPages() const;
+        std::optional<int> extraKnob() const; // septième réglage de la page (SEND, HCUT)
+        bool sampleButtons() const;           // SLOTS, LOAD, EDIT sur l'écran d'une piste à sample
+        bool pickupButtons() const;           // MON ON / OFF sur l'écran d'un Pickup
+
+        static juce::String modeName (int mode);
+        static void drawModeIcon (juce::Graphics&, int mode, float x, float y, float size);
+        static void drawPiano (juce::Graphics&, juce::Rectangle<float> area, float size);
+        int menuItems() const;
+        void openMenu (Menu which, bool held); // held : ouvert au clavier, fermé au relâchement
+        void closeMenu (bool apply);
+        void pressMenu (juce::Point<float> basePos);
+        void drawMenu (juce::Graphics&) const;
+
+        // Fenêtre PRESET / KIT (HardwarePresetMenu.cpp) et navigateur (HardwarePresets.cpp, -Input.cpp).
+        static int presetMenuItems() noexcept;
+        void choosePresetMenu (int item);
+        void stepPresetColumn();
+        void pressPresetMenu (juce::Point<float> basePos);
+        void drawPresetMenu (juce::Graphics&) const;
+        Hit presetHit (juce::Point<float> basePos) const;
+        void pressPreset (const Hit&, const juce::MouseEvent&);
+        void setUpPresetEntry();
+        void drawPresets (juce::Graphics&) const;
+        void drawPresetPanel (juce::Graphics&) const;
+
+        // HardwareDeck.cpp : le grand écran et les niveaux du mixer.
+        static juce::Rectangle<float> levelKnob (int track) noexcept;
+        static juce::Rectangle<float> muteKey (int track) noexcept;
+        static juce::Rectangle<float> soloKey (int track) noexcept;
+        bool deckOpen() const;
+        void closeDeck();
+        void toggleMixerView();
+        void drawDeck (juce::Graphics&) const;
+
+        // HardwareEntry.cpp : valeur tapée au clavier.
+        struct EntryTarget
+        {
+            int track = 0, page = 0, step = -1;
+            bool operator== (const EntryTarget&) const = default;
+        };
+
+        static void styleEntry (juce::TextEditor&);
+        void setUpEntry();
+        void openEntry (int cellIndex);
+        void closeEntry (bool apply);
+
+        void press (const Hit&, const juce::MouseEvent&);
+        void pressPage (int key);
+        void pressPad (int index, const juce::MouseEvent&);
+        void paintStep (int key);
+        void pressTrackKey (int track, const juce::MouseEvent&);
+        void pressScreen (const Hit&, const juce::MouseEvent&);
+        void startKnob (int knob, const juce::MouseEvent&);
+
+        void drawTop (juce::Graphics&) const;
+        void drawStrip (juce::Graphics&) const;   // les 16 pistes de l'écran : sélection, état, vu-mètres
+        void drawControls (juce::Graphics&) const; // les six encodeurs
+        void drawCrossfader (juce::Graphics&) const;
+        void drawSections (juce::Graphics&) const; // titres des groupes de touches
+        void drawPageKeys (juce::Graphics&) const;
+        void drawTransport (juce::Graphics&) const;
+        void drawPads (juce::Graphics&) const;
+        void drawTrackPad (juce::Graphics&, int index) const;
+
+        // HardwareSequencer.cpp : la vue grille.
+        bool sequencer() const; // le séquenceur tient la place des pads (en CHROM, SLICE, SLOT : une ligne est les pads)
+        std::optional<Hit> sequencerHit (juce::Point<float> basePos) const;
+        void pressSequencer (const Hit&, const juce::MouseEvent&);
+        void pressCell (int track, int column, const juce::MouseEvent&);
+        void drawSequencer (juce::Graphics&) const;
+        void drawSequencerRow (juce::Graphics&, int track) const;
+        void drawSequencerName (juce::Graphics&, int track, bool current, bool audible) const;
+        void drawSequencerCell (juce::Graphics&, int track, int column) const;
+        void drawCellPad (juce::Graphics&, juce::Rectangle<float> cell, int column, bool trig) const;
+
+        // HardwareEntry.cpp : tempo tapé au clavier (double-clic sur le tempo).
+        void setUpTempoEntry();
+        void openTempoEntry();
+        void closeTempoEntry (bool apply);
+        juce::String statusInfo() const; // l'écran au-dessus des pads, au repos
+        void drawScreen (juce::Graphics&) const;
+        void drawCells (juce::Graphics&, const ScreenInfo&) const;
+        void drawFooter (juce::Graphics&) const;
+        void drawMemory (juce::Graphics&, juce::Rectangle<float> line) const; // RAM utilisée et restante
+        void drawMidiGraph (juce::Graphics&, const ScreenInfo&) const;         // machine MIDI (HardwareScreen.cpp)
+        void screenButton (juce::Graphics&, Zone, const juce::String& label, bool on = false) const;
+        void key (juce::Graphics&, const Hit&, const juce::String& label, const KeyLook&, const juce::String& sub = {},
+                  Icon = Icon::None, bool teal = false) const;
+
+        DecaTrackEditor& editor;
+        Menu menu = Menu::None;
+        int menuIndex = 0;     // ligne choisie du menu ouvert
+        bool menuHeld = false; // ouvert par Maj + flèche ou P tenu
+        Drag drag = Drag::None;
+        Hit pressed {};
+        bool paintValue = false; // glisser : poser ou enlever
+        int dragKnob = 0;
+        std::uint64_t mergeId = 0;
+        int dragTrack = 0; // niveau du mixer en cours de réglage
+        int arpStep = -1;       // machine MIDI, ARP SETUP : pas pressé
+        bool arpMoved = false;  // le glisser a changé son décalage (sinon le relâchement l'active ou l'éteint)
+        float arpStartY = 0.0f;
+        InspectorView deck;
+        juce::TextEditor entry, presetEntry, tempoEntry;
+        EntryTarget entryTarget {};
+        int entryKnob = 0;
+        float dragStartValue = 0.0f;
+        float dragStartY = 0.0f;
+        juce::String hint;
+        juce::SharedResourcePointer<PanelAssets> assets; // gardées tant que la fenêtre est ouverte
+
+        JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (HardwareView)
+    };
+}

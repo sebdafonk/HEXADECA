@@ -1,0 +1,20 @@
+/build/
+/build-*/
+/out/
+.vs/
+.vscode/
+*.user
+CMakeUserPresets.json
+
+# Documents de reference proteges (manuels de fabricants), gardes en local
+docs/reference/*.pdf
+
+# Secrets et reglages locaux : jamais publies
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+node_modules/
+.claude/settings.local.json

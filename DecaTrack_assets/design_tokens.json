@@ -1,0 +1,338 @@
+{
+  "mockup": {
+    "size": [
+      2163,
+      1340
+    ],
+    "cheek_width": 90,
+    "plugin_width": 1983,
+    "note": "Coordinates below are in mockup pixels (origin top-left). Image is @1x; double for @2x."
+  },
+  "colors": {
+    "panel_base": "#1b1c1e",
+    "silkscreen": "#cfccc4",
+    "silkscreen_bright": "#e9e6de",
+    "silkscreen_dim": "#9a9da3",
+    "key_letter_amber": "#e8a24a",
+    "amber_lit": "#ffab45",
+    "pad_on_border": "#ff9a2e",
+    "led_orange": "#ff6a3a",
+    "led_teal": "#4ff0cf",
+    "teal_text": "#4fe0c4",
+    "lcd_text": "#bff6e6",
+    "lcd_title": "#e3fff6",
+    "lcd_label": "#9fe6d2",
+    "lcd_bg": "#050b0d",
+    "field_on_bg_top": "#e6fff5",
+    "field_on_bg_bottom": "#a4e9d0",
+    "field_on_text": "#0b2c24",
+    "frame_line": "rgba(214,212,206,0.42)",
+    "slot_selected_ring": "rgba(80,230,200,0.55)",
+    "part_selected_halo": "rgba(255,90,40,0.28)"
+  },
+  "fonts": {
+    "ui": "Inter (700/800 for buttons and titles)",
+    "mono": "DejaVu Sans Mono (LCD text)"
+  },
+  "layout": {
+    "frames": {
+      "sequencer": {
+        "x": 100,
+        "y": 156,
+        "w": 1963,
+        "h": 537,
+        "title": "SEQUENCER"
+      },
+      "sample_editor": {
+        "x": 100,
+        "y": 705,
+        "w": 1963,
+        "h": 427,
+        "title": "SAMPLE EDITOR"
+      },
+      "transport": {
+        "x": 100,
+        "y": 1144,
+        "w": 1963,
+        "h": 150,
+        "title": "TRANSPORT"
+      }
+    },
+    "pads": {
+      "x_first_center": 667,
+      "x_pitch": 88.4,
+      "count": 16,
+      "y_centers": [
+        225,
+        271,
+        317,
+        363,
+        408,
+        454,
+        500,
+        546,
+        591,
+        637
+      ],
+      "size": [
+        80,
+        40
+      ]
+    },
+    "track_strip": {
+      "button_size": [
+        65,
+        40
+      ],
+      "button_x_center": 152,
+      "field_x_center": 314,
+      "mute_x": 463,
+      "solo_x": 512,
+      "led_x": 550,
+      "knob_x": 582
+    },
+    "knob_sizes_px_diameter": {
+      "param": 48,
+      "track_volume": 34,
+      "master": 74
+    },
+    "knob_travel_degrees": [
+      -135,
+      135
+    ]
+  },
+  "sprites_1x": {
+    "button_cap": {
+      "size": [
+        170,
+        114
+      ],
+      "body": [
+        16,
+        10,
+        120,
+        60
+      ],
+      "slice_insets_LTRB": [
+        28,
+        22,
+        46,
+        56
+      ]
+    },
+    "button_cap_down": {
+      "size": [
+        170,
+        114
+      ],
+      "body": [
+        16,
+        10,
+        120,
+        60
+      ],
+      "slice_insets_LTRB": [
+        28,
+        22,
+        46,
+        56
+      ],
+      "note": "cap drawn 3px lower inside the sprite, shorter wall"
+    },
+    "led_*": {
+      "size": [
+        32,
+        32
+      ],
+      "note": "draw so its centre sits at button.x+8, button.y+8"
+    },
+    "pad_off / pad_on": {
+      "size": [
+        168,
+        134
+      ],
+      "body": [
+        44,
+        44,
+        80,
+        40
+      ],
+      "note": "not stretchable: fixed 80x40 pad"
+    },
+    "lcd_bezel": {
+      "size": [
+        258,
+        170
+      ],
+      "body": [
+        16,
+        12,
+        200,
+        110
+      ],
+      "slice_insets_LTRB": [
+        30,
+        26,
+        56,
+        62
+      ]
+    },
+    "lcd_glass": {
+      "size": [
+        200,
+        110
+      ],
+      "slice_insets_LTRB": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "note": "overlay drawn on the body rect, above the text"
+    },
+    "field_off / field_on": {
+      "size": [
+        268,
+        66
+      ],
+      "body": [
+        14,
+        14,
+        240,
+        38
+      ],
+      "slice_insets_LTRB": [
+        22,
+        22,
+        22,
+        22
+      ]
+    },
+    "well_panel": {
+      "size": [
+        216,
+        136
+      ],
+      "body": [
+        8,
+        8,
+        200,
+        120
+      ],
+      "slice_insets_LTRB": [
+        20,
+        20,
+        20,
+        20
+      ]
+    },
+    "frame_outline": {
+      "size": [
+        136,
+        98
+      ],
+      "body": [
+        4,
+        4,
+        120,
+        80
+      ],
+      "slice_insets_LTRB": [
+        12,
+        12,
+        20,
+        22
+      ]
+    },
+    "frame_header_bar": {
+      "size": [
+        52,
+        23
+      ],
+      "body": [
+        2,
+        2,
+        40,
+        9
+      ],
+      "slice_insets_LTRB": [
+        6,
+        0,
+        14,
+        0
+      ],
+      "note": "stretch horizontally only"
+    },
+    "fader_cap": {
+      "size": [
+        61,
+        80
+      ],
+      "body": [
+        12,
+        10,
+        25,
+        46
+      ]
+    },
+    "fader_track": {
+      "size": [
+        306,
+        25
+      ],
+      "body": [
+        8,
+        8,
+        290,
+        9
+      ]
+    },
+    "screw": {
+      "size": [
+        44,
+        44
+      ],
+      "body": [
+        8,
+        8,
+        22,
+        22
+      ],
+      "note": "rotate randomly per screw"
+    },
+    "wood_cheek_left": {
+      "size": [
+        150,
+        1340
+      ],
+      "body": [
+        0,
+        0,
+        90,
+        1340
+      ],
+      "note": "60px cast shadow to the right of the wood"
+    },
+    "wood_cheek_right": {
+      "size": [
+        114,
+        1340
+      ],
+      "body": [
+        24,
+        0,
+        90,
+        1340
+      ],
+      "note": "24px shadow to the left of the wood"
+    }
+  },
+  "filmstrips": {
+    "frames": 61,
+    "frame_size_1x": 128,
+    "orientation": "vertical",
+    "knob_body_diameter_inside_frame": 60,
+    "note": "draw size = knobDiameter * 128 / 60; draw knob_ticks first, then knob_body; body includes cast shadow"
+  },
+  "lighting": "single light from the top-left: shadows fall to the bottom-right"
+}

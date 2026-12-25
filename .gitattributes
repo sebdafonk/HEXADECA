@@ -1,0 +1,6 @@
+* text=auto
+*.wav binary
+*.aif binary
+*.aiff binary
+*.mid binary
+*.png binary
