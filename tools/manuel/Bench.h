@@ -141,8 +141,8 @@ namespace
 
             const juce::Point<float> marks[] = {
                 { 578.0f, 12.0f },   // 1 annuler, refaire
-                { 288.0f, 10.0f },   // 2 pattern, projet
-                { 40.0f, 14.0f },    // 3 MASTER
+                { 276.0f, 10.0f },   // 2 pattern, projet
+                { 82.0f, 12.0f },    // 3 MASTER
                 { 752.0f, 12.0f },   // 4 MIDI, MIX, SKIN, SAVE, RELOAD, LEVEL
                 { 30.0f, 108.0f },   // 5 pages de piste
                 { 144.0f, 108.0f },  // 6 écran
