@@ -19,6 +19,10 @@ h2 { font-size: 24px; margin: 44px 0 10px; }
 a { color: var(--hot); }
 .get { display: inline-block; background: var(--hot); color: #161617; font-weight: 600; padding: 12px 24px; border-radius: 8px; text-decoration: none; }
 .get:hover, .get:focus-visible { background: #ffc67d; }
+.give { display: inline-block; margin-left: 10px; padding: 10px 22px; border: 2px solid #ff3b4e; border-radius: 8px; color: var(--text); font-weight: 600; text-decoration: none; }
+.give:hover, .give:focus-visible { background: #3a1c20; }
+.give span { color: #ff3b4e; }
+@media (max-width: 480px) { .give { margin: 12px 0 0; } }
 .note { color: var(--soft); font-size: 15px; }
 code { background: var(--panel); padding: 2px 6px; border-radius: 4px; font-size: .9em; overflow-wrap: anywhere; }
 .shot { display: block; width: 100%; height: auto; margin: 28px 0; border-radius: 6px; }
@@ -33,7 +37,8 @@ footer img { width: 48px; height: 48px; flex: none; }
 <h1><img src="logo.png" alt="HEXADECA"></h1>
 <p>A 16-track sampler and step sequencer for Windows, as a VST3 plugin and a standalone application.</p>
 </header>
-<p><a class="get" href="HEXADECA-Windows.zip" download>Download HEXADECA for Windows</a></p>
+<p><a class="get" href="HEXADECA-Windows.zip" download>Download HEXADECA for Windows</a>
+<a class="give" href="https://ko-fi.com/dafonk"><span aria-hidden="true">&#9829;</span> Donate</a></p>
 <p class="note">The zip holds the VST3 plugin and the standalone application. They are not signed, so Windows may show a warning the first time. <a href="manual.pdf">Read the manual (PDF)</a></p>
 <img class="shot" src="grid.png" width="1665" height="1112" alt="HEXADECA grid view: waveform screen, six encoders, crossfader and the step sequencer of tracks 1 to 8">
 <h2>What it does</h2>
