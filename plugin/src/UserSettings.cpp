@@ -186,6 +186,14 @@ namespace decatrack
 
     void UserSettings::setAccentColour (const juce::String& argb) { write ("accentColour", argb); }
 
+    bool UserSettings::lightMetal()
+    {
+        file.reload();
+        return file.getBoolValue ("lightMetal", false);
+    }
+
+    void UserSettings::setLightMetal (bool light) { write ("lightMetal", light); }
+
     void UserSettings::write (const char* key, const juce::var& value)
     {
         file.reload();

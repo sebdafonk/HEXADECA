@@ -11,7 +11,7 @@ namespace decatrack::ui
         using juce::Rectangle;
 
         constexpr float kMargin = 32.0f; // ombres et halos des images
-        const Colour kPlayGreen { 0xff50eb82 };
+        const Colour kPlayGreen { 0xff50eb82 }, kPlayGreenLight { 0xff0c8a3c }; // sur l'aluminium clair
 
         void paintCap (juce::Graphics& g, const juce::Image& image, Rectangle<float> r, Colour light, float glow, float depth)
         {
@@ -30,7 +30,7 @@ namespace decatrack::ui
 
             if (glow > 0.0f) // la face prend un peu de la couleur
             {
-                g.setColour (light.withAlpha (0.14f * glow));
+                g.setColour (light.withAlpha ((colours::lightMetal ? 0.5f : 0.14f) * glow));
                 g.fillRoundedRectangle (r.reduced (2.0f, 1.0f).withTrimmedBottom (depth - 1.0f), 6.0f);
             }
         }
@@ -65,7 +65,7 @@ namespace decatrack::ui
                     g.drawEllipse (Rectangle<float> (13.0f, 13.0f).withCentre (c), 2.4f);
                     return;
                 case Icon::Play:
-                    g.setColour (kPlayGreen);
+                    g.setColour (colours::lightMetal ? kPlayGreenLight : kPlayGreen);
                     p.addTriangle (c.x - 6.0f, c.y - 8.0f, c.x - 6.0f, c.y + 8.0f, c.x + 8.0f, c.y);
                     g.fillPath (p);
                     return;
@@ -93,7 +93,7 @@ namespace decatrack::ui
         drawSprite (g, r, kMargin, kSkinPadSprite, state, [light, level] (juce::Graphics& s, Rectangle<float> a)
         {
             const juce::SharedResourcePointer<PanelAssets> assets;
-            paintCap (s, assets->hwPad, a, light, (float) level / 10.0f, 6.0f);
+            paintCap (s, colours::lightMetal ? assets->hwPadLight : assets->hwPad, a, light, (float) level / 10.0f, 6.0f);
         });
     }
 
@@ -111,7 +111,9 @@ namespace decatrack::ui
         drawSprite (g, r, kMargin, kSkinKeySprite, state, [&look, level, depth] (juce::Graphics& s, Rectangle<float> a)
         {
             const juce::SharedResourcePointer<PanelAssets> assets;
-            paintCap (s, look.pressed ? assets->hwKeyDown : assets->hwKey, a, look.light, (float) level / 10.0f, depth);
+            const auto& up = colours::lightMetal ? assets->hwKeyLight : assets->hwKey;
+            const auto& down = colours::lightMetal ? assets->hwKeyDownLight : assets->hwKeyDown;
+            paintCap (s, look.pressed ? down : up, a, look.light, (float) level / 10.0f, depth);
         });
 
         const auto face = r.withTrimmedBottom (depth).translated (0.0f, look.pressed ? 2.0f : 0.0f);
@@ -123,6 +125,12 @@ namespace decatrack::ui
         {
             g.setColour (juce::Colours::white);
             g.drawRoundedRectangle (r.expanded (3.0f), 9.0f, 2.0f);
+
+            if (colours::lightMetal) // le blanc seul se perdrait sur le gris clair
+            {
+                g.setColour (colours::metalInk());
+                g.drawRoundedRectangle (r.expanded (1.2f), 8.0f, 1.4f);
+            }
         }
 
         if (look.locked) // coin d'une touche de pas à p-locks
@@ -133,11 +141,12 @@ namespace decatrack::ui
 
         if (look.playhead)
         {
-            g.setColour (juce::Colours::white.withAlpha (0.85f));
+            g.setColour (colours::metalMark().withAlpha (0.85f));
             g.drawRoundedRectangle (face.reduced (0.5f), 6.0f, 2.2f);
         }
 
-        auto ink = look.glow > 0.0f ? look.light.brighter (0.3f).interpolatedWith (colours::label, 1.0f - look.glow)
+        auto ink = colours::lightMetal ? colours::metalInk() // noir, allumée ou non : la face porte la couleur
+                   : look.glow > 0.0f ? look.light.brighter (0.3f).interpolatedWith (colours::label, 1.0f - look.glow)
                                     : colours::label;
 
         if (look.dim)
@@ -150,7 +159,7 @@ namespace decatrack::ui
         else if (c.label.isNotEmpty())
         {
             g.setFont (juce::Font (juce::FontOptions (12.5f, juce::Font::bold)));
-            g.setColour (juce::Colours::black.withAlpha (0.6f));
+            g.setColour (colours::lightMetal ? juce::Colours::white.withAlpha (0.5f) : juce::Colours::black.withAlpha (0.6f));
             g.drawText (c.label, face.translated (0.0f, 1.0f), juce::Justification::centred);
             g.setColour (ink);
             g.drawText (c.label, face, juce::Justification::centred);
@@ -158,7 +167,7 @@ namespace decatrack::ui
 
         if (c.sub.isNotEmpty())
         {
-            g.setColour (colours::silk);
+            g.setColour (colours::metalSilk());
             g.setFont (juce::Font (juce::FontOptions (11.0f)));
             g.drawText (c.sub, Rectangle<float> (r.getX() - 30.0f, r.getBottom() + 4.0f, r.getWidth() + 60.0f, 15.0f),
                         juce::Justification::centredTop);

@@ -127,7 +127,13 @@ With REC off, the letters **A** to **K** play tracks T1 to T16.
 
 ![SKIN menu](images/23-menu-skin.png)
 
-**SKIN**, at the top, changes the accent colour (trigs, lights, scales, markers): **Violet**, **Amber** (the default), **Blue**, **Green**, **Pink**, **Yellow**, **White**, or **Custom colour...** to pick it from a palette (or type its code). A colour that is too dark is lightened. Red and the DAFONK logo do not change. This is a setting of the computer, shared by all instances and both views, not of the project.
+**SKIN**, at the top, changes the accent colour (trigs, lights, scales, markers): **Violet**, **Amber** (the default), **Blue**, **Green**, **Pink**, **Yellow**, **White**, or **Custom colour...** to pick it from a palette (or type its code). A colour that is too dark is lightened. Red and the DAFONK logo do not change.
+
+**Light aluminium**, at the bottom of the menu, turns the brushed metal of the panel, the keys, the pads and the encoders light grey, with black labels. The screens stay dark. Choose it again to go back to the dark metal.
+
+![Light aluminium](images/40-light-aluminium.png)
+
+These are settings of the computer, shared by all instances and both views, not of the project.
 
 ## 4. Samples and slots
 

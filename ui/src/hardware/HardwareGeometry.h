@@ -63,9 +63,9 @@ namespace decatrack::ui::hw
     // Barre du haut.
     inline const Rect kMaster { 52.0f, 18.0f, 52.0f, 52.0f };
     inline const Rect kMasterMeter { 120.0f, 14.0f, 8.0f, 60.0f };
-    inline const Rect kPattern { 142.0f, 10.0f, 96.0f, 80.0f }; // pattern joué, et le suivant qui clignote
-    inline const Rect kProject { 244.0f, 14.0f, 278.0f, 40.0f };
-    inline const Rect kTempo { 244.0f, 54.0f, 278.0f, 22.0f };
+    inline const Rect kPattern { 190.0f, 10.0f, 96.0f, 80.0f }; // pattern joué, et le suivant qui clignote
+    inline const Rect kProject { 292.0f, 14.0f, 250.0f, 40.0f };
+    inline const Rect kTempo { 292.0f, 54.0f, 250.0f, 22.0f };
     inline const Rect kUndo { 556.0f, kTopY, 42.0f, kKeyH };
     inline const Rect kRedo { 606.0f, kTopY, 42.0f, kKeyH };
     inline const Rect kMidiKey { 656.0f, kTopY, 48.0f, kKeyH };
@@ -76,8 +76,8 @@ namespace decatrack::ui::hw
     inline const Rect kLevel { 1005.0f, 19.0f, 52.0f, 52.0f }; // niveau de la piste choisie
     inline constexpr float kLogoX = 1082.0f;
 
-    // Logo DAFONK, sous les recorders ; le grand écran le couvre.
-    inline const Rect kDafonk { 1163.0f, 420.0f, 60.0f, 60.0f };
+    // Logo DAFONK, à côté du MASTER et de son vu-mètre.
+    inline const Rect kDafonk { 139.0f, 24.0f, 40.0f, 40.0f };
 
     // Bande de jeu, au-dessus des pads et de même largeur : scènes et crossfader, Freeze, Fill.
     inline const Rect kSceneA { 354.0f, 528.0f, 70.0f, 46.0f };

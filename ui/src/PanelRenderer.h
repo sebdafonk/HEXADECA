@@ -22,6 +22,19 @@ namespace decatrack::ui
         inline const juce::Colour oneShot  { 0xffffd93d }; // trig one-shot
         inline juce::Colour lcdInk { 0xffbff6e6 };
         inline const juce::Colour lcdBorder { 0xff2c3034 }; // écran sans liseré
+
+        // Menu SKIN, « Light aluminium » : fond, touches, pads et encodeurs gris clair ; ce qui est écrit sur le métal
+        // passe en noir. Les écrans et la cuvette des pads restent sombres (label, silk). Changé par ui::setLightMetal.
+        inline bool lightMetal = false;
+        inline juce::Colour metalInk() { return lightMetal ? juce::Colour (0xff101114) : label; }
+        inline juce::Colour metalSilk() { return lightMetal ? juce::Colour (0xff26282c) : silk; }
+        inline juce::Colour metalLine() { return juce::Colour (lightMetal ? 0xff4a4c52 : 0xff82848a); } // traits, graduations
+        // Repère blanc posé sur une touche ou un pad (trig allumé, pas joué).
+        inline juce::Colour metalMark() { return lightMetal ? metalInk() : juce::Colours::white; }
+        // Lettre du clavier sur une touche ou un pad.
+        inline juce::Colour metalLetter() { return lightMetal ? metalInk() : accent; }
+        // Texte de couleur sur le métal : assombri sur le gris clair.
+        inline juce::Colour onMetal (juce::Colour c) { return lightMetal ? c.withBrightness (juce::jmin (0.42f, c.getBrightness())) : c; }
     }
 
     struct KeyLook

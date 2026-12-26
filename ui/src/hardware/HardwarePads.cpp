@@ -41,7 +41,7 @@ namespace decatrack::ui
                 return;
 
             const auto cell = hw::pad (played % kNumSteps);
-            g.setColour (juce::Colours::white);
+            g.setColour (colours::metalMark());
             g.fillRoundedRectangle (cell.getX() + 6.0f, cell.getBottom() - 6.0f, cell.getWidth() - 12.0f, 3.5f, 1.5f);
         };
 
@@ -98,12 +98,12 @@ namespace decatrack::ui
             const auto face = cell.reduced (3.0f);
 
             text (g, juce::String (index + 1), face.withTrimmedBottom (face.getHeight() - 20.0f), font (12.0f, true),
-                  ! inside ? colours::silk.withAlpha (0.3f) : (trig ? juce::Colours::white : colours::label));
-            drawPadLetter (g, cell, i, trig ? juce::Colours::white : colours::accent);
+                  ! inside ? colours::metalSilk().withAlpha (0.3f) : (trig ? colours::metalMark() : colours::metalInk()));
+            drawPadLetter (g, cell, i, trig ? colours::metalMark() : colours::metalLetter());
 
             if (inside && trig && ! step.condition.isNone())
                 text (g, juce::String (session::formatCondition (step.condition)).replace ("COND ", ""), face, font (10.0f, true),
-                      juce::Colours::white);
+                      colours::metalMark());
 
             if (inside && ! step.locks.empty())
                 drawLed (g, { face.getRight() - 4.5f, face.getY() + 4.5f }, 2.4f, trig ? juce::Colours::white : colours::teal, true);
@@ -123,7 +123,7 @@ namespace decatrack::ui
 
             if (editor.playing && session::playingStep (pattern, track, editor.trackTicks[(size_t) track]) == index)
             {
-                g.setColour (juce::Colours::white.withAlpha (0.85f));
+                g.setColour (colours::metalMark().withAlpha (0.85f));
                 g.drawRoundedRectangle (cell.reduced (0.5f), 5.0f, 2.4f);
             }
         }
@@ -149,13 +149,13 @@ namespace decatrack::ui
         drawLed (g, { cell.getCentreX(), cell.getY() - 12.0f }, 3.0f, colours::accent, chosen || glow >= 0.8f);
         const auto face = cell.reduced (3.0f);
         text (g, "T" + juce::String (index + 1), face.withTrimmedBottom (face.getHeight() - 24.0f), font (12.0f, true),
-              look.dim ? colours::silk.withAlpha (0.3f) : (glow > 0.0f ? juce::Colours::white : colours::label));
-        drawPadLetter (g, cell, index, glow >= 0.8f ? juce::Colours::white : colours::accent);
+              look.dim ? colours::metalSilk().withAlpha (0.3f) : (glow > 0.0f ? colours::metalMark() : colours::metalInk()));
+        drawPadLetter (g, cell, index, glow >= 0.8f ? colours::metalMark() : colours::metalLetter());
 
         const auto& mix = editor.project.trackMix (index);
         const auto state = editor.project.isMaster (index) ? "MASTER" : mix.mute ? "MUTE" : mix.solo ? "SOLO" : mix.cue ? "CUE" : "";
         text (g, state, face.withSizeKeepingCentre (face.getWidth(), 14.0f), font (10.0f, true),
-              mix.mute ? colours::red : mix.solo ? juce::Colours::white : colours::teal);
+              mix.mute ? colours::red : mix.solo ? colours::metalMark() : colours::onMetal (colours::teal));
     }
 
     // Piste et sample, pattern et part, puis ce que font les pads.

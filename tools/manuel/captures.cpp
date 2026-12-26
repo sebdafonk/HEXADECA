@@ -336,6 +336,9 @@ int main (int argc, char* argv[])
     const bool previous = settings.startOnGrid();
     const int previousWidth = settings.editorWidth(); // l'éditeur capturé écrit la sienne en se fermant
     settings.setStartOnGrid (! hardware);
+    // Troisième argument « clair » : aluminium clair (menu SKIN) ; sinon sombre, quel que soit le réglage de la machine.
+    const bool previousLight = settings.lightMetal();
+    settings.setLightMetal (argc > 3 && juce::String (argv[3]) == "clair");
     int result = 1;
 
     {
@@ -359,5 +362,6 @@ int main (int argc, char* argv[])
 
     settings.setStartOnGrid (previous);
     settings.setEditorWidth (previousWidth);
+    settings.setLightMetal (previousLight);
     return result;
 }

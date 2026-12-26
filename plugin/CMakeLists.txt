@@ -1,6 +1,6 @@
 juce_add_plugin(DecaTrack
     PRODUCT_NAME "HEXADECA"
-    COMPANY_NAME "HEXADECA"
+    COMPANY_NAME "DAFONK"           # éditeur montré par les DAW ; hors de l'identifiant VST3
     BUNDLE_ID "com.hexadeca.hexadeca"
     ICON_BIG ${PROJECT_SOURCE_DIR}/docs/logo/hexadeca-icon-1024.png
     ICON_SMALL ${PROJECT_SOURCE_DIR}/docs/logo/hexadeca-icon-256.png
@@ -116,7 +116,8 @@ foreach(name button_cap button_cap_down pad_off pad_on led_off led_teal led_oran
     list(APPEND DECATRACK_IMAGES ${DECATRACK_ASSETS}/2x/${name}.png)
 endforeach()
 
-foreach(name hw_key hw_key_down hw_pad hw_knob hw_screw hw_fader_cap hw_bezel)
+foreach(name hw_key hw_key_down hw_pad hw_knob hw_screw hw_fader_cap hw_bezel
+             hw_key_light hw_key_down_light hw_pad_light hw_knob_light)
     list(APPEND DECATRACK_IMAGES ${DECATRACK_ASSETS}/hw/${name}.png)
 endforeach()
 

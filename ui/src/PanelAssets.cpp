@@ -108,6 +108,10 @@ namespace decatrack::ui
         hwKeyDown    = DECATRACK_IMAGE (hw_key_down_png);
         hwPad        = DECATRACK_IMAGE (hw_pad_png);
         hwKnob       = DECATRACK_IMAGE (hw_knob_png);
+        hwKeyLight     = DECATRACK_IMAGE (hw_key_light_png);
+        hwKeyDownLight = DECATRACK_IMAGE (hw_key_down_light_png);
+        hwPadLight     = DECATRACK_IMAGE (hw_pad_light_png);
+        hwKnobLight    = DECATRACK_IMAGE (hw_knob_light_png);
         hwScrew      = DECATRACK_IMAGE (hw_screw_png);
         hwFaderCap   = DECATRACK_IMAGE (hw_fader_cap_png);
         hwBezel      = DECATRACK_IMAGE (hw_bezel_png);
@@ -137,6 +141,8 @@ namespace decatrack::ui
         if (auto assets = juce::SharedResourcePointer<PanelAssets>::getSharedObjectWithoutCreating())
             (*assets)->tint();
     }
+
+    void setLightMetal (bool light) { colours::lightMetal = light; }
 
 #undef DECATRACK_IMAGE
 

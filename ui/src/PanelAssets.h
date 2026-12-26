@@ -40,7 +40,7 @@ namespace decatrack::ui
         juce::Image bezel, glass, scanlines, fieldOff, fieldOn, well, frameOutline, frameBar;
         juce::Image faderCap, faderTrack, screw, logo, grain, lighting;
         juce::Image knobBody, knobTicks;
-        juce::Image hwKey, hwKeyDown, hwPad, hwKnob, hwScrew, hwFaderCap, hwBezel;
+        juce::Image hwKey, hwKeyDown, hwPad, hwKnob, hwKeyLight, hwKeyDownLight, hwPadLight, hwKnobLight, hwScrew, hwFaderCap, hwBezel;
         std::unique_ptr<juce::Drawable> iconRecord, iconPlay, iconStop;
         std::unique_ptr<juce::Drawable> dafonk; // logo DAFONK, toujours dans ses couleurs
 
@@ -53,6 +53,7 @@ namespace decatrack::ui
 
     // Change la couleur d'accent et repeint les images du pack. Assez claire pour rester lisible.
     void setAccent (juce::Colour);
+    void setLightMetal (bool light); // aluminium clair, textes noirs (PanelRenderer.h, colours::lightMetal)
 
     // Dessine l'image « 2x » découpée en neuf sur le widget (en unités de référence), ombres comprises.
     void draw9 (juce::Graphics&, const juce::Image&, juce::Rectangle<float> widget, const Slice&);

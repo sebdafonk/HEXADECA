@@ -53,6 +53,7 @@ namespace decatrack
 
         noteRecordQuantize = processor.getSettings().recordQuantize();
         ui::setAccent (juce::Colour::fromString (processor.getSettings().accentColour()));
+        ui::setLightMetal (processor.getSettings().lightMetal());
         setResizable (true, true);
         setResizeLimits (kMinWidth, heightFor (kMinWidth), kMaxWidth, heightFor (kMaxWidth));
         getConstrainer()->setFixedAspectRatio (kAspect);

@@ -58,7 +58,7 @@ namespace decatrack::ui
 
     void HardwareView::drawTop (juce::Graphics& g) const
     {
-        text (g, juce::String (kNumTracks) + " TRACK PERFORMANCE SAMPLER", { hw::kLogoX + 3.0f, 63.0f, 186.0f, 14.0f }, font (9.5f, true), colours::silk,
+        text (g, juce::String (kNumTracks) + " TRACK PERFORMANCE SAMPLER", { hw::kLogoX + 3.0f, 63.0f, 186.0f, 14.0f }, font (9.5f, true), colours::metalSilk(),
               juce::Justification::centredLeft);
 
         const auto patternBox = boundsOf ({ Zone::Pattern });
@@ -110,10 +110,10 @@ namespace decatrack::ui
         drawKnobArc (g, hw::kLevel, level);
         drawKnobCap (g, hw::kLevel, level);
         text (g, "LEVEL", { hw::kLevel.getX() - 20.0f, hw::kLevel.getBottom() + 12.0f, hw::kLevel.getWidth() + 40.0f, 14.0f },
-              font (10.0f, true), colours::silk);
+              font (10.0f, true), colours::metalSilk());
 
         drawKnob (g, { ControlKind::Knob, boundsOf ({ Zone::Master }), {}, {}, kKnobMaster }, session::levelDbToKnob (editor.project.masterLevelDb));
-        text (g, "MASTER", { hw::kMaster.getX() - 20.0f, hw::kMaster.getBottom() + 12.0f, hw::kMaster.getWidth() + 40.0f, 14.0f }, font (11.0f, true), colours::label);
+        text (g, "MASTER", { hw::kMaster.getX() - 20.0f, hw::kMaster.getBottom() + 12.0f, hw::kMaster.getWidth() + 40.0f, 14.0f }, font (11.0f, true), colours::metalInk());
         const int main = mix::MixerMeters::kMainMeter;
         drawMeter (g, hw::kMasterMeter, editor.meterLevels[(size_t) main], editor.clipHold[(size_t) main] > 0);
     }
@@ -167,7 +167,7 @@ namespace decatrack::ui
             const auto name = juce::String::charToString ((juce::juce_wchar) ('A' + k)) + "  "
                               + (active ? info.paramNames[(size_t) k] : juce::String ("-"));
             text (g, name, { bounds.getX() - 40.0f, bounds.getBottom() + 13.0f, bounds.getWidth() + 80.0f, 14.0f }, font (11.0f, true),
-                  info.locked[(size_t) k] ? (editor.inSceneMode() ? colours::accent : colours::teal) : colours::silk);
+                  info.locked[(size_t) k] ? colours::onMetal (editor.inSceneMode() ? colours::accent : colours::teal) : colours::metalSilk());
         }
     }
 
@@ -195,12 +195,13 @@ namespace decatrack::ui
             const auto face = font (9.5f, true);
             const float half = juce::GlyphArrangement::getStringWidth (face, title) / 2.0f + 6.0f;
             const float middle = (left + right) / 2.0f;
-            g.setColour (juce::Colour (0xff787b82));
+            g.setColour (colours::lightMetal ? colours::metalLine() : juce::Colour (0xff787b82));
             g.fillRect (left, y, juce::jmax (0.0f, middle - half - left), 1.0f);
             g.fillRect (middle + half, y, juce::jmax (0.0f, right - middle - half), 1.0f);
             g.fillRect (left, y, 1.0f, 5.0f);
             g.fillRect (right - 1.0f, y, 1.0f, 5.0f);
-            text (g, title, { middle - half, y - 7.0f, half * 2.0f, 14.0f }, face, juce::Colour (0xffcdcdcd));
+            text (g, title, { middle - half, y - 7.0f, half * 2.0f, 14.0f }, face,
+                  colours::lightMetal ? colours::metalInk() : juce::Colour (0xffcdcdcd));
         };
 
         section (40.0f, 118.0f, 106.0f, "TRACK PAGES");
@@ -250,13 +251,13 @@ namespace decatrack::ui
         freeze.glow = editor.freezeShown() ? 1.0f : 0.0f;
         const int countIn = editor.processor.countInLength();
 
-        const auto shortcut = [&] (const Hit& hit, const char* letter, juce::Colour ink = colours::accent)
+        const auto shortcut = [&] (const Hit& hit, const char* letter, juce::Colour ink = colours::metalLetter())
         {
             text (g, letter, boundsOf (hit).reduced (6.0f, 4.0f), mono (10.0f, true), ink, juce::Justification::bottomRight);
         };
 
         key (g, { Zone::Copy }, {}, record, editor.noteRecord ? "Live rec" : editor.gridRecord ? "Grid rec" : "Rec / Copy", Icon::Record);
-        shortcut ({ Zone::Copy }, "C", record.glow > 0.5f ? juce::Colours::white : colours::accent);
+        shortcut ({ Zone::Copy }, "C", record.glow > 0.5f ? juce::Colours::white : colours::metalLetter());
         key (g, { Zone::Play }, {}, play, "Clear", Icon::Play);
         key (g, { Zone::Stop }, {}, {}, "Paste", Icon::Stop);
         key (g, { Zone::Tap }, "TAP", {}, "Tempo");
@@ -274,7 +275,7 @@ namespace decatrack::ui
         const float nameWidth = juce::GlyphArrangement::getStringWidth (nameFont, name);
         const float iconWidth = trig >= 0 ? 24.0f : 0.0f;
         const float left = face.getCentreX() - (nameWidth + iconWidth) / 2.0f;
-        const auto ink = trig >= 0 ? colours::accent : colours::label;
+        const auto ink = trig >= 0 && ! colours::lightMetal ? colours::accent : colours::metalInk();
 
         if (trig >= 0)
         {
@@ -287,7 +288,7 @@ namespace decatrack::ui
         KeyLook chromatic;
         chromatic.glow = mode == Mode::Chrom ? 1.0f : 0.0f;
         key (g, { Zone::KeyChrom }, {}, chromatic);
-        g.setColour (mode == Mode::Chrom ? colours::accent : colours::label);
+        g.setColour (mode == Mode::Chrom && ! colours::lightMetal ? colours::accent : colours::metalInk());
         drawPiano (g, boundsOf ({ Zone::KeyChrom }), 2.0f);
 
         if (! deckOpen())
@@ -330,7 +331,7 @@ namespace decatrack::ui
         {
             const auto led = hw::stepPageLed (i);
             text (g, juce::String (i + 1), { led.x - 8.0f, led.y - 22.0f, 16.0f, 12.0f }, font (10.0f, true),
-                  i < pages ? colours::label : colours::silk.withAlpha (0.45f));
+                  i < pages ? colours::metalInk() : colours::metalSilk().withAlpha (0.45f));
             drawLed (g, led, 4.0f, colours::accent, i == editor.stepPage);
         }
     }

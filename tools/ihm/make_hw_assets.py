@@ -97,6 +97,9 @@ def sized(width, height, pads):
     return canvas, (left * 2, top * 2, (left + width) * 2, (top + height) * 2)
 
 
+LIGHT_TINT = (176, 178, 182)     # « Light aluminium » (menu SKIN)
+
+
 def cap(canvas, box, radius, depth, grain=0.0, tint=(44, 46, 51)):
     """Touche : logement noir, flanc (l'épaisseur), dessus légèrement creusé."""
     x0, y0, x1, y1 = box
@@ -122,7 +125,16 @@ def keys():
     canvas.save("hw_pad.png")
 
 
-def knob():
+def light_keys():
+    """Touches et pad gris clair, à la surface brossée ; mêmes tailles que les sombres."""
+    for name, size, radius, depth in (("hw_key_light.png", (62, 56), 7, 5.0), ("hw_key_down_light.png", (62, 56), 7, 2.0),
+                                      ("hw_pad_light.png", (round(62 * UNIT), round(66 * UNIT)), 9, 6.0)):
+        canvas, box = sized(*size, KEY_PADS)
+        cap(canvas, box, radius, depth, grain=1.2, tint=LIGHT_TINT)
+        canvas.save(name)
+
+
+def knob(name="hw_knob.png", light=False):
     """Encodeur de 52 unités sans son repère (tracé par le plugin), dans un carré de 116 unités."""
     size = px(116)
     canvas = Canvas(size, size)
@@ -142,18 +154,20 @@ def knob():
         d = rad - r * (0.86 - 0.03 * t) - ridges * r * 0.025
         lit = np.clip(-(dx * 0.45 + dy * 0.9) / (rad + 1e-3), 0, 1)
         lum = 13 + 30 * ridges * (0.35 + 0.65 * lit) + 9 * t + 26 * lit * np.clip((rad / r - 0.7) * 5, 0, 1)
-        canvas.add(to_img(np.dstack((lum, lum, lum * 1.08)), d))
+        if light:
+            lum = 62 + lum * 1.9
+        canvas.add(to_img(np.clip(np.dstack((lum, lum, lum * (1.02 if light else 1.08))), 0, 255), d))
 
     rc = r * 0.66                                                       # chapeau brossé
     dx, dy = x - c, y - (c - r * 0.17)
     rad, ang = np.hypot(dx, dy), np.arctan2(dy, dx)
     d = rad - rc
-    rgb = shade(fillet(d, r * 0.10), (48, 50, 55), spec=0.55, gloss=18)
+    rgb = shade(fillet(d, r * 0.10), (184, 186, 190) if light else (48, 50, 55), spec=0.55, gloss=18)
     conic = 20 * np.cos(2 * (ang + 2.25)) + 9 * np.cos(4 * (ang + 0.6))
     rings = rng.normal(0, 3.0, int(rc) + 3)[np.clip(rad.astype(int), 0, int(rc) + 2)]
     rgb += ((conic * np.clip(rad / rc, 0, 1) + rings) * (rad < rc - r * 0.08))[:, :, None]
     canvas.add(to_img(np.clip(rgb, 0, 255), d))
-    canvas.save("hw_knob.png")
+    canvas.save(name)
 
 
 def screw():
@@ -202,3 +216,5 @@ if __name__ == "__main__":
     screw()
     fader_cap()
     bezel()
+    light_keys()                # après les sombres : leur tirage aléatoire ne change pas
+    knob("hw_knob_light.png", light=True)

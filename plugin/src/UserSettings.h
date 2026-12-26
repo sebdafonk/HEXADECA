@@ -54,6 +54,8 @@ namespace decatrack
         // Menu SKIN : « aarrggbb », commune aux deux vues. Jamais choisie : ambre.
         juce::String accentColour();
         void setAccentColour (const juce::String& argb);
+        bool lightMetal(); // menu SKIN : aluminium clair, textes noirs (sombre au départ)
+        void setLightMetal (bool light);
 
     private:
         void write (const char* key, const juce::var& value);

@@ -33,7 +33,8 @@ namespace decatrack::ui::grid
     }
 
     // La touche AZERTY d'un pad (index 0 .. 15), en bas de la touche ; rien au-delà.
-    inline void drawPadLetter (juce::Graphics& g, juce::Rectangle<float> key, int index, juce::Colour colour = colours::accent)
+    inline void drawPadLetter (juce::Graphics& g, juce::Rectangle<float> key, int index,
+                               juce::Colour colour = colours::metalLetter())
     {
         if (index < 0 || index >= control::kNumStepShortcuts)
             return;
@@ -73,7 +74,7 @@ namespace decatrack::ui::grid
 
         const auto face = cell.reduced (3.0f);
         text (g, step.isOneShot() ? "1" : "~", face.withTrimmedTop (face.getHeight() - 11.0f).withWidth (9.0f), mono (11.0f, true),
-              juce::Colours::white);
+              colours::metalMark());
     }
 
     // Point d'un trig d'enregistrement : rouge ; one-shot : jaune, en anneau une fois désarmé.

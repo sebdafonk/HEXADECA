@@ -308,6 +308,8 @@ namespace decatrack
         // ---- EditorSkin.cpp ----
         void showSkinMenu (juce::Rectangle<float> screenBounds);
         void applySkin (juce::Colour); // couleur d'accent, réglage de la machine
+        void toggleLightMetal();       // aluminium clair ou sombre, réglage de la machine
+        void repaintSkin();
 
         // ---- EditorProject.cpp (module 2.12) ----
         void showProjectMenu (juce::Rectangle<float> screenBounds);

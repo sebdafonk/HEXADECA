@@ -6,7 +6,7 @@
 #include <juce_gui_extra/juce_gui_extra.h> // juce::ColourSelector
 
 // Menu SKIN : la couleur d'accent de l'interface (trigs, LED, graduations, repères), réglage de la
-// machine. Le turquoise, le rouge et le logo ne changent pas.
+// machine, et l'aluminium de la façade, sombre ou clair. Le turquoise, le rouge et le logo ne changent pas.
 namespace decatrack
 {
     namespace
@@ -28,6 +28,7 @@ namespace decatrack
         };
 
         constexpr int kCustomItem = 1 + (int) std::size (kPresets);
+        constexpr int kLightItem = kCustomItem + 1;
 
         // La palette libre, dans une bulle : la couleur s'applique et s'enregistre en la choisissant.
         class Palette final : public juce::Component,
@@ -58,7 +59,18 @@ namespace decatrack
         ui::setAccent (colour);
 
         processor.getSettings().setAccentColour (ui::colours::accent.toString());
+        repaintSkin();
+    }
 
+    void DecaTrackEditor::toggleLightMetal()
+    {
+        ui::setLightMetal (! ui::colours::lightMetal);
+        processor.getSettings().setLightMetal (ui::colours::lightMetal);
+        repaintSkin();
+    }
+
+    void DecaTrackEditor::repaintSkin()
+    {
         repaint();
 
         for (auto* child : getChildren())
@@ -82,6 +94,8 @@ namespace decatrack
 
         menu.addSeparator();
         menu.addItem (kCustomItem, "Custom colour...");
+        menu.addSeparator();
+        menu.addItem (kLightItem, "Light aluminium", true, ui::colours::lightMetal);
 
         const auto local = ui::toWindow (screenBounds, scale).toNearestInt();
         juce::Component::SafePointer<DecaTrackEditor> safe (this);
@@ -91,6 +105,12 @@ namespace decatrack
         {
             if (safe == nullptr || item == 0)
                 return;
+
+            if (item == kLightItem)
+            {
+                safe->toggleLightMetal();
+                return;
+            }
 
             if (item != kCustomItem)
             {

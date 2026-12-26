@@ -26,7 +26,7 @@ namespace decatrack::ui
         juce::int64 hash = 0x4465636154726bLL;
 
         for (const juce::int64 part : { (juce::int64) kind, state, (juce::int64) width, (juce::int64) height,
-                                        (juce::int64) colours::accent.getARGB() })
+                                        (juce::int64) colours::accent.getARGB(), (juce::int64) (colours::lightMetal ? 1 : 0) })
             hash = (juce::int64) ((juce::uint64) hash * 1000003u + (juce::uint64) part);
 
         auto image = juce::ImageCache::getFromHashCode (hash);

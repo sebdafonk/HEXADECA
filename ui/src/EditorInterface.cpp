@@ -20,6 +20,7 @@ namespace decatrack
         hardwarePanel = hardware;
         cancelStepHolds();
         ui::setAccent (juce::Colour::fromString (processor.getSettings().accentColour()));
+        ui::setLightMetal (processor.getSettings().lightMetal());
         midiExport->hardware = true;
         midiExport->moveTo (ui::HardwareView::midiKeyBounds(), scale);
         hardwareView->syncDeck();

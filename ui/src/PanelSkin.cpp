@@ -14,13 +14,13 @@ namespace decatrack::ui
 
         bool active = false;
 
-        const Colour kPanelBase { 0xff1c1c1e };
+        const Colour kPanelBase { 0xff1c1c1e }, kPanelLight { 0xffb6b8bb };
         const Colour kEdge { 0xff3e4046 };
 
         // Vis, en coordonnées du contenu : les coins et le milieu des côtés.
         constexpr float kScrews[][2] = { { 3, 14 }, { 1297, 14 }, { 3, 876 }, { 1297, 876 }, { 3, 445 }, { 1297, 445 } };
 
-        // Le logo du pack : son violet prend la couleur d'accent.
+        // Le logo du pack : son violet prend la couleur d'accent ; sur l'aluminium clair, son blanc passe en noir.
         juce::Image tintedLogo (const juce::Image& source)
         {
             auto image = source.createCopy();
@@ -34,6 +34,8 @@ namespace decatrack::ui
                     if (c.getSaturation() > 0.15f && c.getHue() > 0.64f && c.getHue() < 0.85f)
                         pixels.setPixelColour (x, y, colours::accent.withMultipliedBrightness (c.getBrightness())
                                                          .withAlpha (c.getFloatAlpha()));
+                    else if (colours::lightMetal)
+                        pixels.setPixelColour (x, y, colours::metalInk().withAlpha (c.getFloatAlpha()));
                 }
 
             return image;
@@ -115,7 +117,7 @@ namespace decatrack::ui
         const juce::SharedResourcePointer<PanelAssets> assets;
         g.setImageResamplingQuality (juce::Graphics::highResamplingQuality);
 
-        g.setColour (kPanelBase);
+        g.setColour (colours::lightMetal ? kPanelLight : kPanelBase);
         g.fillRect (body);
         brush (g, body);
         g.setOpacity (1.0f);
@@ -159,7 +161,7 @@ namespace decatrack::ui
         {
             const juce::SharedResourcePointer<PanelAssets> assets;
             s.setImageResamplingQuality (juce::Graphics::highResamplingQuality);
-            s.drawImage (assets->hwKnob, a, juce::RectanglePlacement::stretchToFit);
+            s.drawImage (colours::lightMetal ? assets->hwKnobLight : assets->hwKnob, a, juce::RectanglePlacement::stretchToFit);
         });
 
         // Le repère, sur le chapeau.
@@ -170,7 +172,7 @@ namespace decatrack::ui
         juce::Path mark;
         mark.startNewSubPath (centre + way * (cap * 0.34f));
         mark.lineTo (centre + way * (cap * 0.90f));
-        g.setColour (Colour (0xfff8f8f8));
+        g.setColour (colours::lightMetal ? colours::metalInk() : Colour (0xfff8f8f8));
         g.strokePath (mark, juce::PathStrokeType (juce::jmax (1.6f, 3.2f * d / 52.0f)));
     }
 
@@ -180,6 +182,9 @@ namespace decatrack::ui
         const auto centre = r.getCentre();
         const int lit = value < 0.0f ? -1 : juce::roundToInt (juce::jlimit (0.0f, 1.0f, value) * 10.0f);
         const float width = juce::jmax (1.4f, 2.4f * d / 52.0f);
+        const auto lamp = colours::lightMetal ? colours::accent.withBrightness (juce::jmin (0.72f, colours::accent.getBrightness()))
+                                              : colours::accent.brighter (0.25f);
+        const auto rest = colours::lightMetal ? Colour (0xff85878d) : Colour (0xff80828a);
 
         for (int i = 0; i <= 10; ++i)
         {
@@ -193,7 +198,7 @@ namespace decatrack::ui
                 g.drawLine (tick, width * 2.6f);
             }
 
-            g.setColour (i <= lit ? colours::accent.brighter (0.25f) : Colour (0xff80828a));
+            g.setColour (i <= lit ? lamp : rest);
             g.drawLine (tick, width);
         }
     }
@@ -206,7 +211,7 @@ namespace decatrack::ui
         for (int i = 0; i <= 16; ++i) // le milieu en rouge
         {
             const float x = r.getX() + 6.0f + (r.getWidth() - 12.0f) * (float) i / 16.0f;
-            g.setColour (i == 8 ? colours::red : Colour (0xff82848a));
+            g.setColour (i == 8 ? colours::red : colours::metalLine());
             g.fillRect (x - 0.5f, middle - 16.0f, 1.0f, 9.0f);
             g.fillRect (x - 0.5f, middle + 7.0f, 1.0f, 9.0f);
         }

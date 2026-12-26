@@ -45,14 +45,14 @@ namespace decatrack::ui
             drawCellPad (g, cell, column, trig);
         else if (trig && ! step.condition.isNone())
             text (g, juce::String (session::formatCondition (step.condition)).replace ("COND ", ""), face, font (9.0f, true),
-                  ignored ? light : juce::Colours::white);
+                  ignored ? colours::onMetal (light) : colours::metalMark());
 
         if (inside && ! step.locks.empty())
             drawLed (g, { face.getRight() - 4.0f, face.getY() + 4.0f }, 2.0f, trig ? juce::Colours::white : colours::accent, true);
 
         if (trig && step.slide) // trait oblique : les valeurs glissent vers le trig suivant
         {
-            g.setColour (juce::Colours::white.withAlpha (0.85f));
+            g.setColour (colours::metalMark().withAlpha (0.85f));
             g.drawLine (face.getRight() - 13.0f, face.getBottom() - 2.0f, face.getRight() - 3.0f, face.getBottom() - 8.0f, 1.5f);
         }
 
@@ -71,7 +71,7 @@ namespace decatrack::ui
 
         if (inside && editor.playing && session::playingStep (pattern, track, editor.trackTicks[(size_t) track]) == index)
         {
-            g.setColour (juce::Colours::white.withAlpha (0.85f));
+            g.setColour (colours::metalMark().withAlpha (0.85f));
             g.drawRoundedRectangle (cell.reduced (0.5f), 4.5f, 1.8f);
         }
     }
@@ -91,13 +91,13 @@ namespace decatrack::ui
         }
         else if (look.selected) // valeur verrouillée sur le pas sélectionné, ou slot de la piste
         {
-            g.setColour (juce::Colours::white);
+            g.setColour (colours::metalMark());
             g.drawRoundedRectangle (cell.reduced (2.0f), 4.0f, 1.2f);
         }
 
         const auto ink = held ? grid::lcdBack
-                              : (trig ? juce::Colours::white
-                                      : look.light.withAlpha (look.dim ? 0.3f : (look.glow >= 0.7f ? 1.0f : 0.7f)));
+                              : (trig ? colours::metalMark()
+                                      : colours::onMetal (look.light).withAlpha (look.dim ? 0.3f : (look.glow >= 0.7f ? 1.0f : 0.7f)));
         text (g, label, cell, mono (11.0f, true), ink);
     }
 }
