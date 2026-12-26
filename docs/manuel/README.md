@@ -71,7 +71,7 @@ HEXADECA has two views that share the same panel: the **grid**, where the bottom
 | 4 | MIDI, MIX, SKIN, SAVE, RELOAD, LEVEL | MIDI export, mixer, colour, part memory, level of the selected track |
 | 5 | SRC, AMP, LFO, FX1, FX2 | Setting pages of the selected track; press again for the next sub-page |
 | 6 | Screen | The 16 tracks, the waveform or curve, the six settings, the message and the help |
-| 7 | BANK, PTN, PART, CHAIN, PRESET / KIT, REC1..3 | Pattern, part, chain, presets, recorders and looper |
+| 7 | BANK, PTN, PART, CHAIN, PRESET / KIT, REC1..3, Donate | Pattern, part, chain, presets, recorders and looper; the heart opens the donation page |
 | 8 | Encoders A to F | Each one below its setting |
 | 9 | A, crossfader, B, FREEZE, FILL | Scenes and performance |
 | 10 | TAP, CLICK | Tempo and metronome |
@@ -134,6 +134,10 @@ With REC off, the letters **A** to **K** play tracks T1 to T16.
 ![Light aluminium](images/40-light-aluminium.png)
 
 These are settings of the computer, shared by all instances and both views, not of the project.
+
+### Support HEXADECA (Donate)
+
+HEXADECA is free. The **heart** key (**Donate**), below the recorders, opens <https://ko-fi.com/dafonk> in your web browser. The large screen (mixer, slots, sample editor) covers it.
 
 ## 4. Samples and slots
 

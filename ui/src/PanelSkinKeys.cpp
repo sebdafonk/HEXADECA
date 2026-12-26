@@ -77,6 +77,14 @@ namespace decatrack::ui
                 case Icon::Down:  p.addTriangle (c.x - 6.0f, c.y - 3.0f, c.x + 6.0f, c.y - 3.0f, c.x, c.y + 4.0f); break;
                 case Icon::Left:  p.addTriangle (c.x + 3.0f, c.y - 6.0f, c.x + 3.0f, c.y + 6.0f, c.x - 4.0f, c.y); break;
                 case Icon::Right: p.addTriangle (c.x - 3.0f, c.y - 6.0f, c.x - 3.0f, c.y + 6.0f, c.x + 4.0f, c.y); break;
+                case Icon::Heart: // touche Donate, toujours rouge
+                    p.startNewSubPath (c.x, c.y + 8.0f);
+                    p.cubicTo (c.x - 14.0f, c.y - 1.5f, c.x - 7.5f, c.y - 12.0f, c.x, c.y - 4.0f);
+                    p.cubicTo (c.x + 7.5f, c.y - 12.0f, c.x + 14.0f, c.y - 1.5f, c.x, c.y + 8.0f);
+                    p.closeSubPath();
+                    g.setColour (colours::red);
+                    g.fillPath (p);
+                    return;
                 case Icon::None:  return;
             }
 

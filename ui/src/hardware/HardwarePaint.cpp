@@ -308,6 +308,7 @@ namespace decatrack::ui
                  partLook);
             key (g, { Zone::Chain }, "CHAIN", chain);
             key (g, { Zone::PresetKit }, "PRESET / KIT", presetKey, "Key: L");
+            key (g, { Zone::Donate }, {}, {}, "Donate", Icon::Heart);
 
             const bool looper = editor.sound (editor.selectedTrack).machine == model::MachineType::Pickup;
 

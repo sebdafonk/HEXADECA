@@ -45,7 +45,7 @@ namespace decatrack::ui
     inline constexpr int kKnobSend = kKnobFirstParam + kNumParams; // septième réglage (SEND, HCUT), après F (sans MIDI learn)
 
     enum class ControlKind { Key, Knob, Fader };
-    enum class Icon { None, Record, Play, Stop, Up, Down, Left, Right };
+    enum class Icon { None, Record, Play, Stop, Up, Down, Left, Right, Heart };
 
     // Touches que le dessin ou le code doivent reconnaître.
     enum KeyId

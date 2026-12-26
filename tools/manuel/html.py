@@ -33,6 +33,7 @@ code { background: #f1f2f4; border-radius: 3px; padding: 1px 4px; }
 
 def inline(text):
     text = html.escape(text, quote=False)
+    text = re.sub(r"&lt;(https://[^\s&]+)&gt;", r'<a href="\1">\1</a>', text)
     text = re.sub(r"`([^`]*)`", r"<code>\1</code>", text)
     return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
 

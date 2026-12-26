@@ -89,6 +89,7 @@ namespace decatrack::ui
                 case Icon::Record:
                 case Icon::Play:
                 case Icon::Stop:
+                case Icon::Heart: // façade seulement (PanelSkinKeys.cpp)
                 case Icon::None:   return;
             }
 

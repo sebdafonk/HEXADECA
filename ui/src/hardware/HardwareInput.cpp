@@ -112,6 +112,7 @@ namespace decatrack::ui
                 else
                     editor.undoRedo (true);
                 break;
+            case Zone::Donate: editor.openDonatePage(); break;
             case Zone::Skin: editor.showSkinMenu (boundsOf (hit)); break;
             case Zone::Chain:
                 if (shift)

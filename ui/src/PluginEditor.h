@@ -330,6 +330,7 @@ namespace decatrack
         void showSampleFolderMenu (juce::Rectangle<float> screenBounds);
         void chooseSearchFolder();
         void openManual();                                                     // manuel PDF (EditorManual.cpp)
+        void openDonatePage();                                                 // ko-fi.com/dafonk
         void setTempoMode (bool perPattern);
         void setTempoSync (bool sync);
         // shown : page concernée (l'inspecteur de la grille en montre plusieurs) ; -1 : celle des encodeurs.

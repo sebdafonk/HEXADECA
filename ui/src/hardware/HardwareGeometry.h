@@ -60,6 +60,9 @@ namespace decatrack::ui::hw
     inline const Rect kPresetKey { 1118.0f, 244.0f, 150.0f, 40.0f };
     inline Rect recKey (int i) noexcept { return { 1118.0f + 52.0f * (float) i, 342.0f, 46.0f, 40.0f }; }
 
+    // Page de dons, sous les recorders ; le grand écran la couvre.
+    inline const Rect kDonate { 1163.0f, 424.0f, 60.0f, 40.0f };
+
     // Barre du haut.
     inline const Rect kMaster { 86.0f, 18.0f, 52.0f, 52.0f };
     inline const Rect kMasterMeter { 154.0f, 14.0f, 8.0f, 60.0f };

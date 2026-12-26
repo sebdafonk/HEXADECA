@@ -22,4 +22,11 @@ namespace decatrack
 
         showMessage (file.startAsProcess() ? "OPENING THE MANUAL" : "NO PDF VIEWER FOUND");
     }
+
+    // Touche Donate de la façade : la page de dons, dans le navigateur du système. Rien n'est envoyé par le plugin.
+    void DecaTrackEditor::openDonatePage()
+    {
+        showMessage (juce::URL ("https://ko-fi.com/dafonk").launchInDefaultBrowser() ? "OPENING KO-FI.COM/DAFONK"
+                                                                                     : "NO WEB BROWSER FOUND: KO-FI.COM/DAFONK");
+    }
 }

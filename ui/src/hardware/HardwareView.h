@@ -52,7 +52,7 @@ namespace decatrack::ui
     private:
         enum class Zone
         {
-            None, Project, Tempo, Pattern, Undo, Redo, Skin, Chain, Mix, Save, Reload, Part, Master,
+            None, Project, Tempo, Pattern, Undo, Redo, Skin, Chain, Mix, Save, Reload, Part, Master, Donate,
             Page, Knob, Level, KeyPtn, KeyBank, SceneA, SceneB, Fader,
             Copy, Play, Stop, Tap, Click, Fill, Freeze, KeyMode, KeyChrom, Rec, StepPage,
             Pad,                                                // rangées du bas

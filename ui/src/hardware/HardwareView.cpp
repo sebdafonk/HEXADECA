@@ -122,6 +122,7 @@ namespace decatrack::ui
             case Zone::Undo:     return kUndo;
             case Zone::Redo:     return kRedo;
             case Zone::Skin:     return kSkin;
+            case Zone::Donate:   return kDonate;
             case Zone::Chain:    return kChainKey;
             case Zone::Mix:      return kMix;
             case Zone::LevelKnob: return levelKnob (i);
@@ -223,7 +224,7 @@ namespace decatrack::ui
                                  Zone::Mix, Zone::Save, Zone::Reload, Zone::Master, Zone::SceneA, Zone::SceneB, Zone::Fader,
                                  Zone::Copy, Zone::Play, Zone::Stop, Zone::Tap, Zone::Click, Zone::Fill, Zone::Freeze,
                                  Zone::KeyMode, Zone::KeyChrom, Zone::StepPage, Zone::KeyPtn, Zone::KeyBank, Zone::Part,
-                                 Zone::Level, Zone::PresetKit })
+                                 Zone::Level, Zone::PresetKit, Zone::Donate })
             if (const auto hit = in (zone, 1))
                 return *hit;
 
@@ -303,6 +304,7 @@ namespace decatrack::ui
     {
         switch (hit.zone)
         {
+            case Zone::Donate:    return "DONATE: support HEXADECA on ko-fi.com/dafonk (opens your web browser)";
             case Zone::PresetKit: return "PRESET / KIT: load, save and manage sounds and kits  -  L";
             case Zone::Project: return "Click: project menu  -  right-click: interface (Shift+X), tempo, metronome  -  Shift+click: save";
             case Zone::Tempo:   return "Drag: tempo  -  Shift: 0.1 BPM";
