@@ -140,10 +140,10 @@ namespace
             g.addTransform (juce::AffineTransform::translation (decatrack::ui::kContentLeft, 0.0f).scaled (scale));
 
             const juce::Point<float> marks[] = {
-                { 578.0f, 12.0f },   // 1 annuler, refaire
-                { 276.0f, 10.0f },   // 2 pattern, projet
-                { 82.0f, 12.0f },    // 3 MASTER
-                { 752.0f, 12.0f },   // 4 MIDI, MIX, SKIN, SAVE, RELOAD, LEVEL
+                { 676.0f, 12.0f },   // 1 annuler, refaire
+                { 374.0f, 10.0f },   // 2 pattern, projet
+                { 1184.0f, 12.0f },  // 3 MASTER
+                { 850.0f, 12.0f },   // 4 MIDI, MIX, SKIN, SAVE, RELOAD, LEVEL
                 { 30.0f, 108.0f },   // 5 pages de piste
                 { 144.0f, 108.0f },  // 6 écran
                 { 1108.0f, 106.0f }, // 7 bank, pattern, part, chaîne, preset, recorders

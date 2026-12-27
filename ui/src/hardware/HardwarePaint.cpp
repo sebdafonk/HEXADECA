@@ -5,6 +5,7 @@
 #include "PluginProcessor.h"
 #include "grid/GridStyle.h"
 
+#include <decatrack/core/Version.h>
 #include <decatrack/core/session/BankEditing.h>
 #include <decatrack/core/session/ControlMapping.h>
 #include <decatrack/core/session/FxMapping.h>
@@ -60,6 +61,8 @@ namespace decatrack::ui
     {
         text (g, juce::String (kNumTracks) + " TRACK PERFORMANCE SAMPLER", { hw::kLogoX + 3.0f, 63.0f, 186.0f, 14.0f }, font (9.5f, true), colours::metalSilk(),
               juce::Justification::centredLeft);
+        text (g, "v" + juce::String (versionString().data()), { hw::kLogoX + 3.0f, 76.0f, 186.0f, 13.0f }, font (9.5f, true),
+              colours::metalSilk(), juce::Justification::centredLeft);
 
         const auto patternBox = boundsOf ({ Zone::Pattern });
         lcd (g, patternBox);
@@ -109,11 +112,11 @@ namespace decatrack::ui
         const float level = editor.knobValue (kKnobLevel);
         drawKnobArc (g, hw::kLevel, level);
         drawKnobCap (g, hw::kLevel, level);
-        text (g, "LEVEL", { hw::kLevel.getX() - 20.0f, hw::kLevel.getBottom() + 12.0f, hw::kLevel.getWidth() + 40.0f, 14.0f },
+        text (g, "LEVEL", { hw::kLevel.getX() - 20.0f, hw::kLevel.getBottom() + 3.0f, hw::kLevel.getWidth() + 40.0f, 14.0f },
               font (10.0f, true), colours::metalSilk());
 
         drawKnob (g, { ControlKind::Knob, boundsOf ({ Zone::Master }), {}, {}, kKnobMaster }, session::levelDbToKnob (editor.project.masterLevelDb));
-        text (g, "MASTER", { hw::kMaster.getX() - 20.0f, hw::kMaster.getBottom() + 12.0f, hw::kMaster.getWidth() + 40.0f, 14.0f }, font (11.0f, true), colours::metalInk());
+        text (g, "MASTER", { hw::kMaster.getX() - 20.0f, hw::kMaster.getBottom() + 3.0f, hw::kMaster.getWidth() + 40.0f, 14.0f }, font (11.0f, true), colours::metalInk());
         const int main = mix::MixerMeters::kMainMeter;
         drawMeter (g, hw::kMasterMeter, editor.meterLevels[(size_t) main], editor.clipHold[(size_t) main] > 0);
     }

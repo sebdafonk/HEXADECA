@@ -5,7 +5,7 @@
 #include <decatrack/core/Constants.h>
 
 // Positions de la façade matérielle, dans le même repère que la grille (abscisse 0 = bord gauche du
-// contenu, voir PanelLayout.h). De haut en bas : barre du haut (MASTER à gauche, logo à droite), écran
+// contenu, voir PanelLayout.h). De haut en bas : barre du haut (logos à gauche, LEVEL et MASTER à droite), écran
 // entre les pages de piste et la colonne du pattern, les six encodeurs sous leurs valeurs, le crossfader,
 // puis le transport et les pads sur deux rangées de 8, comme les deux rangées du clavier.
 namespace decatrack::ui::hw
@@ -64,23 +64,23 @@ namespace decatrack::ui::hw
     inline const Rect kDonate { 1163.0f, 424.0f, 60.0f, 40.0f };
 
     // Barre du haut.
-    inline const Rect kMaster { 86.0f, 18.0f, 52.0f, 52.0f };
-    inline const Rect kMasterMeter { 154.0f, 14.0f, 8.0f, 60.0f };
-    inline const Rect kPattern { 176.0f, 10.0f, 96.0f, 80.0f }; // pattern joué, et le suivant qui clignote
-    inline const Rect kProject { 280.0f, 14.0f, 262.0f, 40.0f };
-    inline const Rect kTempo { 280.0f, 54.0f, 262.0f, 22.0f };
-    inline const Rect kUndo { 556.0f, kTopY, 42.0f, kKeyH };
-    inline const Rect kRedo { 606.0f, kTopY, 42.0f, kKeyH };
-    inline const Rect kMidiKey { 656.0f, kTopY, 48.0f, kKeyH };
-    inline const Rect kMix { 712.0f, kTopY, 48.0f, kKeyH };
-    inline const Rect kSkin { 768.0f, kTopY, 48.0f, kKeyH };
-    inline const Rect kSave { 844.0f, kTopY, 50.0f, kKeyH };
-    inline const Rect kReload { 900.0f, kTopY, 62.0f, kKeyH };
-    inline const Rect kLevel { 1005.0f, 19.0f, 52.0f, 52.0f }; // niveau de la piste choisie
-    inline constexpr float kLogoX = 1082.0f;
+    inline const Rect kMaster { 1188.0f, 18.0f, 52.0f, 52.0f };
+    inline const Rect kMasterMeter { 1262.0f, 14.0f, 8.0f, 60.0f };
+    inline const Rect kPattern { 274.0f, 10.0f, 96.0f, 80.0f }; // pattern joué, et le suivant qui clignote
+    inline const Rect kProject { 378.0f, 14.0f, 262.0f, 40.0f };
+    inline const Rect kTempo { 378.0f, 54.0f, 262.0f, 22.0f };
+    inline const Rect kUndo { 654.0f, kTopY, 42.0f, kKeyH };
+    inline const Rect kRedo { 704.0f, kTopY, 42.0f, kKeyH };
+    inline const Rect kMidiKey { 754.0f, kTopY, 48.0f, kKeyH };
+    inline const Rect kMix { 810.0f, kTopY, 48.0f, kKeyH };
+    inline const Rect kSkin { 866.0f, kTopY, 48.0f, kKeyH };
+    inline const Rect kSave { 942.0f, kTopY, 50.0f, kKeyH };
+    inline const Rect kReload { 998.0f, kTopY, 62.0f, kKeyH };
+    inline const Rect kLevel { 1095.0f, 19.0f, 52.0f, 52.0f }; // niveau de la piste choisie
+    inline constexpr float kLogoX = 80.0f; // HEXADECA et sa ligne, à droite du logo DAFONK
 
-    // Logo DAFONK, à gauche du MASTER, dont le nom reste hors du cadre du grand écran.
-    inline const Rect kDafonk { 30.0f, 26.0f, 36.0f, 36.0f };
+    // Logo DAFONK, en haut à gauche, de la hauteur du nom et de sa ligne.
+    inline const Rect kDafonk { 26.0f, 24.0f, 46.0f, 46.0f };
 
     // Bande de jeu, au-dessus des pads et de même largeur : scènes et crossfader, Freeze, Fill.
     inline const Rect kSceneA { 354.0f, 528.0f, 70.0f, 46.0f };
