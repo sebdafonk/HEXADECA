@@ -31,7 +31,7 @@ jobs:
 
   # Bêta macOS (universelle, non signée par Apple) : compilée et testée ici faute de Mac de développement.
   macos:
-    runs-on: macos-15
+    runs-on: macos-26
     permissions:
       contents: write # pour déposer la bêta dans la release « macos-beta »
     steps:
