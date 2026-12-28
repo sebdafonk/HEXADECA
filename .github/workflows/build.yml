@@ -31,7 +31,13 @@ jobs:
 
   # Bêta macOS (universelle, non signée par Apple) : compilée et testée ici faute de Mac de développement.
   macos:
-    runs-on: macos-26-intel # Apple Silicon (macos-26) souvent sans machine libre : à y remettre pour publier
+    # Apple Silicon souvent sans machine libre : deux images pour doubler les chances. Pour seulement
+    # chercher des erreurs de compilation, macos-26-intel se libère plus vite (il ne publie rien).
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-15]
+    runs-on: ${{ matrix.os }}
     permissions:
       contents: write # pour déposer la bêta dans la release « macos-beta »
     steps:
@@ -78,7 +84,7 @@ jobs:
       - name: Artefacts
         uses: actions/upload-artifact@v4
         with:
-          name: HEXADECA-macos-beta
+          name: HEXADECA-macos-beta-${{ matrix.os }}
           path: HEXADECA-macOS-beta.zip
 
       - name: Validate the VST3 (pluginval)
