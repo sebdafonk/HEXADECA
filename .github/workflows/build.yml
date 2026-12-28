@@ -101,4 +101,5 @@ jobs:
         run: |
           gh release view macos-beta > /dev/null 2>&1 || gh release create macos-beta --prerelease \
             --target "$GITHUB_SHA" --title "HEXADECA for macOS (beta)" --notes-file docs/macos-beta.md
+          gh release edit macos-beta --notes-file docs/macos-beta.md
           gh release upload macos-beta HEXADECA-macOS-beta.zip --clobber

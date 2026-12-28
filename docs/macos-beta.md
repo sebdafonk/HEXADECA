@@ -1,7 +1,7 @@
 # HEXADECA for macOS (beta)
 
-This build has passed automated tests only, on an Intel Mac. They have not yet run on Apple Silicon (M1 and later),
-and nobody has yet tried its interface or played it in a DAW on a Mac.
+This build has passed automated tests only, on Apple Silicon and Intel. Nobody has yet tried its interface or played
+it in a DAW on a Mac.
 
 Requires macOS 11 or later (Apple Silicon or Intel).
 
