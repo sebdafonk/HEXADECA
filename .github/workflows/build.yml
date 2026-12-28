@@ -32,6 +32,8 @@ jobs:
   # Bêta macOS (universelle, non signée par Apple) : compilée et testée ici faute de Mac de développement.
   macos:
     runs-on: macos-15
+    permissions:
+      contents: write # pour déposer la bêta dans la release « macos-beta »
     steps:
       - uses: actions/checkout@v4
         with:
@@ -56,6 +58,7 @@ jobs:
           ditto "$ART/VST3/HEXADECA.vst3" dist/HEXADECA.vst3
           ditto "$ART/Standalone/HEXADECA.app" dist/HEXADECA.app
           cp docs/macos-beta.md dist/README.md
+          printf '\nBuilt from commit %s.\n' "$GITHUB_SHA" >> dist/README.md
           for bundle in dist/HEXADECA.vst3 dist/HEXADECA.app; do
             codesign --force --deep --sign - "$bundle"
             codesign --verify --deep --strict "$bundle"
@@ -75,3 +78,13 @@ jobs:
           curl -fsSL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_macOS.zip
           unzip -q pluginval.zip
           ./pluginval.app/Contents/MacOS/pluginval --strictness-level 5 --validate "$PWD/dist/HEXADECA.vst3"
+
+      # Le lien du site : remplacé seulement quand compilation, tests et pluginval passent.
+      - name: Publish the beta download
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view macos-beta > /dev/null 2>&1 || gh release create macos-beta --prerelease \
+            --target "$GITHUB_SHA" --title "HEXADECA for macOS (beta)" --notes-file docs/macos-beta.md
+          gh release upload macos-beta HEXADECA-macOS-beta.zip --clobber
