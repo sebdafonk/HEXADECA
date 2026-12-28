@@ -43,7 +43,15 @@ jobs:
         run: cmake --preset macos
 
       - name: Build
-        run: cmake --build --preset macos-release --parallel
+        shell: bash
+        run: |
+          cmake --build --preset macos-release --parallel -- -IDEBuildingContinueAfterErrors=YES 2>&1 | tee build.log || {
+            # Les journaux demandent un compte GitHub, les annotations non : les erreurs y sont recopiées.
+            errors=$(grep -E "error:|error :|CMake Error|ld: " build.log | sed "s#$PWD/##g" | sort -u \
+              | awk 'NR <= 60 { gsub(/%/, "%25"); printf "%s%%0A", $0 }' || true)
+            echo "::error::$errors"
+            exit 1
+          }
 
       - name: Tests (Apple Silicon)
         run: ctest --preset macos-release
