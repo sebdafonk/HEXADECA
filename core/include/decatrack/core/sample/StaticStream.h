@@ -18,6 +18,24 @@ namespace decatrack::sample
         int commandCapacity = 64;
     };
 
+    // Hors de StaticStream : Apple clang refuse une structure imbriquée, à valeurs par défaut, dans SpscFifo.
+    struct StaticStreamCommand
+    {
+        const StaticSample* sample = nullptr;
+        std::uint32_t generation = 0;
+        PlayRegion region;
+        std::int64_t startFrame = 0; // premier index de la zone à lire sur le disque
+    };
+
+    // Hors de StaticStream : Apple clang refuse une structure imbriquée, à valeurs par défaut, dans SpscFifo.
+    struct StaticStreamBlock
+    {
+        std::uint32_t block = 0;
+        std::uint32_t generation = 0;
+        std::int64_t startFrame = 0;
+        std::int32_t numFrames = 0;
+    };
+
     // Lecture en streaming d'un sample Static, pour UN lecteur (une voix).
     //
     // Côté audio : start() choisit le sample et la zone jouée (PlayRegion : sens, boucle, aller-retour),
@@ -80,21 +98,9 @@ namespace decatrack::sample
         const StaticSample* ownedSample() const noexcept { return owned.get(); }
 
     private:
-        struct Command
-        {
-            const StaticSample* sample = nullptr;
-            std::uint32_t generation = 0;
-            PlayRegion region;
-            std::int64_t startFrame = 0; // premier index de la zone à lire sur le disque
-        };
+        using Command = StaticStreamCommand;
 
-        struct FilledBlock
-        {
-            std::uint32_t block = 0;
-            std::uint32_t generation = 0;
-            std::int64_t startFrame = 0;
-            std::int32_t numFrames = 0;
-        };
+        using FilledBlock = StaticStreamBlock;
 
         float* blockChannel (std::uint32_t block, int channel) noexcept;
         bool startAt (const StaticSample* sample, const PlayRegion& newRegion, std::int64_t index) noexcept;

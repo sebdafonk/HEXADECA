@@ -27,6 +27,15 @@
 
 namespace decatrack::render
 {
+    // Hors de SamplerProcessor : Apple clang refuse une structure imbriquée, à valeurs par défaut, dans SpscFifo.
+    struct SamplerPlayRequest
+    {
+        int track = 0, semitones = 0, slice = 0, slot = 0;
+        bool on = false;
+        int pad = -1; // KeyboardAction d'une touche de jeu enregistrable, sinon -1
+        int velocity = 0, retrig = 0; // voir playNote
+    };
+
     // Moteur hors ligne (et futur moteur du plugin) : le séquenceur (seq::Sequencer) joue la sélection
     // (pattern ou chaîne, module 2.8) du dernier Project publié, avec de vraies voix de sample : une TrackVoice par
     // piste (kNumTracks), passée par le mixeur (mix::Mixer : niveau, balance, mute, solo, routage
@@ -261,13 +270,7 @@ namespace decatrack::render
             SamplerProcessor& processor;
         };
 
-        struct PlayRequest
-        {
-            int track = 0, semitones = 0, slice = 0, slot = 0;
-            bool on = false;
-            int pad = -1; // KeyboardAction d'une touche de jeu enregistrable, sinon -1
-            int velocity = 0, retrig = 0; // voir playNote
-        };
+        using PlayRequest = SamplerPlayRequest;
 
         // Retrig d'un pad tenu (SamplerPlay.cpp) : un par piste.
         struct PadRetrig

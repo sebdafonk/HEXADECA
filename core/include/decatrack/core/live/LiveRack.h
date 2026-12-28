@@ -15,6 +15,13 @@
 
 namespace decatrack::live
 {
+    // Hors de LiveRack : Apple clang refuse une structure imbriquée, à valeurs par défaut, dans SpscFifo.
+    struct LiveRequest
+    {
+        std::uint8_t track = 0;
+        LooperCommand command = LooperCommand::Record;
+    };
+
     // Les signaux des machines sans sample (module 2.10) : porte et niveau de chaque piste
     // (LiveTrack), loopers, envoi d'une piste à sa voisine et entrée du bloc.
     //
@@ -83,11 +90,7 @@ namespace decatrack::live
         void clearFeed (int numSamples) noexcept;
 
     private:
-        struct Request
-        {
-            std::uint8_t track = 0;
-            LooperCommand command = LooperCommand::Record;
-        };
+        using Request = LiveRequest;
 
         struct Published
         {

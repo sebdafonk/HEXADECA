@@ -16,16 +16,19 @@ namespace decatrack::live
     // slot Ri choisi par une part (copie SAVE comprise) ou verrouillé sur un pas.
     std::uint32_t recorderTracks (const model::Project& project) noexcept;
 
+    // Hors de RecorderRack : Apple clang refuse une structure imbriquée, à valeurs par défaut, dans SpscFifo.
+    struct RecorderRequest
+    {
+        std::uint8_t track = 0;
+        RecorderCommand command = RecorderCommand::Record;
+    };
+
     // Les recorders des pistes (module 2.9) : tampons (alloués hors audio, seulement pour les pistes
     // qui s'en servent), touches reçues de l'interface, vues lues par les voix.
     class RecorderRack
     {
     public:
-        struct Request
-        {
-            std::uint8_t track = 0;
-            RecorderCommand command = RecorderCommand::Record;
-        };
+        using Request = RecorderRequest;
 
         // Hors du thread audio.
         void prepare (double sampleRate, double maxSeconds);
