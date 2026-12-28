@@ -9,7 +9,13 @@ namespace decatrack
 {
     void DecaTrackEditor::openManual()
     {
-        const auto folder = juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory).getChildFile ("DecaTrack");
+        auto folder = juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory);
+
+       #if JUCE_MAC
+        folder = folder.getChildFile ("Application Support"); // JUCE rend ~/Library
+       #endif
+
+        folder = folder.getChildFile ("DecaTrack");
         const auto file = folder.getChildFile ("HEXADECA-manual.pdf");
         const auto size = (juce::int64) BinaryData::manuel_pdfSize;
 

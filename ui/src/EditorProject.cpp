@@ -1,4 +1,5 @@
 #include "PluginEditor.h"
+#include "PlatformText.h"
 #include "PluginProcessor.h"
 #include "RecentImports.h"
 
@@ -61,9 +62,9 @@ namespace decatrack
 
         juce::PopupMenu menu;
         menu.addSectionHeader (name + (engine.projectModified() ? " *" : ""));
-        menu.addItem (kNewEmpty, "New project (empty)" + shortcut ("Ctrl+N"));
+        menu.addItem (kNewEmpty, "New project (empty)" + shortcut (DECATRACK_COMMAND_KEY "+N"));
         menu.addItem (kNewDemo, "New project (demo)");
-        menu.addItem (kOpen, "Open..." + shortcut ("Ctrl+O"));
+        menu.addItem (kOpen, "Open..." + shortcut (DECATRACK_COMMAND_KEY "+O"));
 
         // Les Sets externes importés en dernier : un clic les réimporte, leurs samples sont déjà localisés.
         const auto recent = RecentImports().entries();
@@ -80,9 +81,9 @@ namespace decatrack
         }
 
         menu.addSubMenu ("Open recent", recentMenu, ! recent.empty());
-        menu.addItem (kSave, "Save" + shortcut ("Ctrl+S"));
-        menu.addItem (kSaveAs, "Save as..." + shortcut ("Ctrl+Shift+S"));
-        menu.addItem (kImport, "Import external Set project..." + shortcut ("Ctrl+I"));
+        menu.addItem (kSave, "Save" + shortcut (DECATRACK_COMMAND_KEY "+S"));
+        menu.addItem (kSaveAs, "Save as..." + shortcut (DECATRACK_COMMAND_KEY "+Shift+S"));
+        menu.addItem (kImport, "Import external Set project..." + shortcut (DECATRACK_COMMAND_KEY "+I"));
         menu.addItem (kExport, "Export (project and samples)...");
         menu.addSeparator();
         menu.addItem (kRelink, "Locate missing samples (" + juce::String (missing) + ")...", missing > 0);

@@ -1,6 +1,7 @@
 #include "HardwareView.h"
 #include "HardwareGeometry.h"
 #include "PluginEditor.h"
+#include "PlatformText.h"
 #include "PluginProcessor.h"
 
 #include <decatrack/core/session/ControlMapping.h>
@@ -309,7 +310,7 @@ namespace decatrack::ui
             case Zone::Project: return "Click: project menu  -  right-click: interface (Shift+X), tempo, metronome  -  Shift+click: save";
             case Zone::Tempo:   return "Drag: tempo  -  Shift: 0.1 BPM";
             case Zone::Pattern: return "Click: choose a bank and a pattern";
-            case Zone::Strip:   return "Click: select  -  Shift: mute  -  Ctrl: solo  -  right-click: cue";
+            case Zone::Strip:   return "Click: select  -  Shift: mute  -  " DECATRACK_COMMAND_KEY ": solo  -  right-click: cue";
             case Zone::SeqStep:
                 if (pads() == Pads::Play)
                     return hit.index / kNumSteps == editor.selectedTrack
@@ -356,7 +357,7 @@ namespace decatrack::ui
             case Zone::Part:     return "Part of this pattern  -  click or P + 1..4  -  right-click: save, reload, copy";
             case Zone::KeyPtn:   return "Pads 1 - 16 choose the next pattern  -  Esc: leave";
             case Zone::KeyBank:  return "Pads A - P choose the bank, then PTN and a pad for its pattern";
-            case Zone::Copy:     return "REC (C): pads enter steps  -  Ctrl+click or Shift+R: live recording  -  Shift+click: copy";
+            case Zone::Copy:     return "REC (C): pads enter steps  -  " DECATRACK_COMMAND_KEY "+click or Shift+R: live recording  -  Shift+click: copy";
             case Zone::Rec:      return hit.index == 0   ? "REC1 (V): record  -  Shift: recording setup 1"
                                         : hit.index == 1 ? "REC2 (B): stop  -  Shift: recording setup 2"
                                                          : "REC3 (N): clear  -  Shift on a looper: double the loop";

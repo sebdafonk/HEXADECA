@@ -1,10 +1,20 @@
 cmake_minimum_required(VERSION 3.22)
 
+# macOS, à fixer avant project() (ignoré ailleurs) : binaire universel Apple Silicon et Intel.
+set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Version de macOS minimale")
+set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "Architectures macOS")
+
 project(DecaTrack VERSION 0.1.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+
+# Calculs déterministes : clang fusionne a*b+c en FMA par défaut (Apple Silicon), MSVC x64 non.
+# Sans ce réglage, les empreintes [reference] différeraient d'une machine à l'autre.
+if(NOT MSVC)
+    add_compile_options(-ffp-contract=off)
+endif()
 
 option(DECATRACK_BUILD_TESTS "Construire les tests unitaires (Catch2)" ON)
 option(DECATRACK_BUILD_TOOLS "Construire les outils en ligne de commande (decatrack_render)" ON)

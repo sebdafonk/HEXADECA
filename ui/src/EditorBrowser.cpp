@@ -53,6 +53,12 @@ namespace decatrack
         for (const auto& drive : drives)
             add (drive.getFullPathName(), drive);
 
+       #if JUCE_MAC
+        // Une seule racine sous macOS : les disques et les clés sont montés dans /Volumes.
+        for (const auto& volume : juce::File ("/Volumes").findChildFiles (juce::File::findDirectories, false))
+            add (volume.getFileName(), volume);
+       #endif
+
         const auto fallback = state.places.empty() ? juce::File::getSpecialLocation (juce::File::userHomeDirectory)
                                                    : state.places.front().second;
         browseTo (settings.lastFolder (UserSettings::Chooser::Browser, fallback));

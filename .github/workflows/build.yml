@@ -28,3 +28,50 @@ jobs:
           path: |
             build/plugin/DecaTrack_artefacts/Release/VST3/
             build/plugin/DecaTrack_artefacts/Release/Standalone/
+
+  # Bêta macOS (universelle, non signée par Apple) : compilée et testée ici faute de Mac de développement.
+  macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Configure
+        run: cmake --preset macos
+
+      - name: Build
+        run: cmake --build --preset macos-release --parallel
+
+      - name: Tests (Apple Silicon)
+        run: ctest --preset macos-release
+
+      - name: Reference fingerprints (Intel, Rosetta)
+        run: arch -x86_64 build/tests/Release/decatrack_core_tests "[reference]"
+
+      - name: Package
+        run: |
+          ART=build/plugin/DecaTrack_artefacts/Release
+          mkdir dist
+          ditto "$ART/VST3/HEXADECA.vst3" dist/HEXADECA.vst3
+          ditto "$ART/Standalone/HEXADECA.app" dist/HEXADECA.app
+          cp docs/macos-beta.md dist/README.md
+          for bundle in dist/HEXADECA.vst3 dist/HEXADECA.app; do
+            codesign --force --deep --sign - "$bundle"
+            codesign --verify --deep --strict "$bundle"
+            lipo -archs "$bundle/Contents/MacOS/HEXADECA"
+          done
+          # ditto : upload-artifact seul perdrait les droits d'exécution.
+          ditto -c -k --sequesterRsrc dist HEXADECA-macOS-beta.zip
+
+      - name: Artefacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: HEXADECA-macos-beta
+          path: HEXADECA-macOS-beta.zip
+
+      - name: Validate the VST3 (pluginval)
+        run: |
+          curl -fsSL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_macOS.zip
+          unzip -q pluginval.zip
+          ./pluginval.app/Contents/MacOS/pluginval --strictness-level 5 --validate "$PWD/dist/HEXADECA.vst3"

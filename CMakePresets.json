@@ -8,11 +8,19 @@
       "generator": "Visual Studio 17 2022",
       "architecture": { "value": "x64", "strategy": "set" },
       "binaryDir": "${sourceDir}/build"
+    },
+    {
+      "name": "macos",
+      "displayName": "macOS universel (Xcode)",
+      "generator": "Xcode",
+      "binaryDir": "${sourceDir}/build",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Darwin" }
     }
   ],
   "buildPresets": [
     { "name": "debug", "configurePreset": "vs2022", "configuration": "Debug" },
-    { "name": "release", "configurePreset": "vs2022", "configuration": "Release" }
+    { "name": "release", "configurePreset": "vs2022", "configuration": "Release" },
+    { "name": "macos-release", "configurePreset": "macos", "configuration": "Release" }
   ],
   "testPresets": [
     {
@@ -24,6 +32,12 @@
     {
       "name": "release",
       "configurePreset": "vs2022",
+      "configuration": "Release",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "macos-release",
+      "configurePreset": "macos",
       "configuration": "Release",
       "output": { "outputOnFailure": true }
     }

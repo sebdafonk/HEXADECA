@@ -15,6 +15,8 @@ juce_add_plugin(DecaTrack
     PLUGIN_CODE Dk10
     VST3_CATEGORIES Instrument Sampler
     FORMATS VST3 Standalone
+    MICROPHONE_PERMISSION_ENABLED TRUE   # macOS : sans elle, les entrées du standalone restent muettes.
+    MICROPHONE_PERMISSION_TEXT "HEXADECA needs access to your audio inputs to monitor and record them."
     NEEDS_WEB_BROWSER FALSE
     NEEDS_CURL FALSE)
 
