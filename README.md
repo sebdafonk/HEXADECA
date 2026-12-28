@@ -1,15 +1,16 @@
 # HEXADECA
 
-A 16-track performance sampler and step sequencer for 64-bit Windows, as a VST3 plugin and a standalone application.
+A 16-track performance sampler and step sequencer for 64-bit Windows and macOS (beta), as a VST3 plugin and a standalone application.
 
 - Website and download: https://sebdafonk.github.io/HEXADECA/
 - Manual: [docs/manuel/manuel.pdf](docs/manuel/manuel.pdf)
+- macOS beta (macOS 11 or later, Apple Silicon and Intel): [installation and limits](docs/macos-beta.md)
 
 ![HEXADECA](docs/manuel/images/03-lecture.png)
 
 ## Building
 
-You need Visual Studio 2022 with the C++ workload, CMake and Git.
+On Windows, you need Visual Studio 2022 with the C++ workload, CMake and Git.
 
 ```
 git clone --recurse-submodules https://github.com/sebdafonk/HEXADECA.git
@@ -18,6 +19,8 @@ cmake --preset vs2022
 cmake --build --preset release --parallel
 ctest --preset release
 ```
+
+On macOS, with Xcode, use `cmake --preset macos`, `cmake --build --preset macos-release` and `ctest --preset macos-release`.
 
 The plugin and the application are written to `build/plugin/DecaTrack_artefacts/Release/`. The internal name of the project is DecaTrack, which is why it appears in the code and the build targets. Code comments are in French.
 
