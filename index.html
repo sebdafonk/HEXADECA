@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HEXADECA: 16-track performance sampler</title>
-<meta name="description" content="16-track sampler and step sequencer for Windows, as a VST3 plugin and a standalone application.">
+<meta name="description" content="16-track sampler and step sequencer for Windows and macOS (beta), as a VST3 plugin and a standalone application.">
 <link rel="icon" href="icon.png">
 <style>
 :root { color-scheme: dark; --bg: #161617; --panel: #242427; --text: #f1f0ee; --soft: #b5b3af; --hot: #ffab45; }
@@ -19,6 +19,8 @@ h2 { font-size: 24px; margin: 44px 0 10px; }
 a { color: var(--hot); }
 .get { display: inline-block; background: var(--hot); color: #161617; font-weight: 600; padding: 12px 24px; border-radius: 8px; text-decoration: none; }
 .get:hover, .get:focus-visible { background: #ffc67d; }
+.get.alt { background: none; color: var(--hot); border: 2px solid var(--hot); padding: 10px 22px; }
+.get.alt:hover, .get.alt:focus-visible { background: #3a2c1c; }
 .give { display: inline-block; margin-left: 10px; padding: 10px 22px; border: 2px solid #ff3b4e; border-radius: 8px; color: var(--text); font-weight: 600; text-decoration: none; }
 .give:hover, .give:focus-visible { background: #3a1c20; }
 .give span { color: #ff3b4e; }
@@ -35,11 +37,13 @@ footer img { width: 48px; height: 48px; flex: none; }
 <main>
 <header>
 <h1><img src="logo.png" alt="HEXADECA"></h1>
-<p>A 16-track sampler and step sequencer for Windows, as a VST3 plugin and a standalone application.</p>
+<p>A 16-track sampler and step sequencer for Windows and macOS (beta), as a VST3 plugin and a standalone application.</p>
 </header>
 <p><a class="get" href="HEXADECA-Windows.zip" download>Download HEXADECA for Windows</a>
 <a class="give" href="https://ko-fi.com/dafonk"><span aria-hidden="true">&#9829;</span> Donate</a></p>
+<p><a class="get alt" href="https://github.com/sebdafonk/HEXADECA/releases/download/macos-beta/HEXADECA-macOS-beta.zip">Download the macOS beta</a></p>
 <p class="note">The zip holds the VST3 plugin and the standalone application. They are not signed, so Windows may show a warning the first time. <a href="manual.pdf">Read the manual (PDF)</a></p>
+<p class="note">The macOS version is a beta: it has passed automated tests on Apple Silicon and Intel, but nobody has tried its interface or played it in a DAW on a Mac yet. <a href="https://github.com/sebdafonk/HEXADECA/issues">Tell us what works and what does not</a>.</p>
 <img class="shot" src="grid.png" width="1665" height="1112" alt="HEXADECA grid view: waveform screen, six encoders, crossfader and the step sequencer of tracks 1 to 8">
 <h2>What it does</h2>
 <ul>
@@ -55,13 +59,20 @@ footer img { width: 48px; height: 48px; flex: none; }
 <h2>Two views, one instrument</h2>
 <p>Program eight tracks at a time on the grid, or play the 16 large pads. You can switch at any moment.</p>
 <img class="shot" src="pads.png" width="1665" height="1112" alt="HEXADECA pad view: the same panel with 16 pads in two rows of eight" loading="lazy">
-<h2>Installing</h2>
+<h2>Installing on Windows</h2>
 <ul>
 <li>VST3 plugin: copy the whole <code>HEXADECA.vst3</code> folder to <code>C:\Program Files\Common Files\VST3</code>, then scan for plugins in your DAW.</li>
 <li>Standalone: run <code>HEXADECA.exe</code>, then choose your audio device under Options.</li>
 </ul>
+<h2>Installing on macOS (beta)</h2>
+<ul>
+<li>VST3 plugin: copy <code>HEXADECA.vst3</code> to <code>~/Library/Audio/Plug-Ins/VST3</code>.</li>
+<li>Standalone: copy <code>HEXADECA.app</code> to <code>/Applications</code>.</li>
+<li>The beta is not signed by Apple, so macOS blocks it. Allow it in Terminal with <code>xattr -cr</code> followed by the path of each copy, then scan for plugins in your DAW.</li>
+<li>Where the manual says Ctrl, use Cmd. Control+click is a right-click.</li>
+</ul>
 <h2>What you need</h2>
-<p>Windows, 64-bit. The plugin needs a host that loads VST3 instruments; the standalone application works with ASIO, WASAPI or DirectSound.</p>
+<p>Windows, 64-bit, or macOS 11 or later (Apple Silicon or Intel). The plugin needs a host that loads VST3 instruments (not Logic Pro or GarageBand). The standalone application works with ASIO, WASAPI or DirectSound on Windows, and Core Audio on macOS.</p>
 <p>HEXADECA is free software under the AGPLv3 licence. <a href="https://github.com/sebdafonk/HEXADECA">Source code on GitHub</a></p>
 </main>
 <footer><img src="dafonk.png" alt="DAFONK"><span>Made by DAFONK. VST is a trademark of Steinberg Media Technologies GmbH.</span></footer>
