@@ -46,7 +46,12 @@ jobs:
           submodules: recursive
 
       - name: Configure
-        run: cmake --preset macos
+        shell: bash
+        run: |
+          cmake --preset macos 2>&1 | tee configure.log || {
+            echo "::error::$(tail -n 30 configure.log | awk '{ gsub(/%/, "%25"); printf "%s%%0A", $0 }')"
+            exit 1
+          }
 
       - name: Build
         shell: bash
@@ -63,7 +68,12 @@ jobs:
         run: ctest --preset macos-release
 
       - name: Reference fingerprints (Intel, Rosetta)
-        run: arch -x86_64 build/tests/Release/decatrack_core_tests "[reference]"
+        shell: bash
+        run: |
+          arch -x86_64 build/tests/Release/decatrack_core_tests "[reference]" -d yes 2>&1 | tee reference.log || {
+            echo "::error::$(tail -n 40 reference.log | awk '{ gsub(/%/, "%25"); printf "%s%%0A", $0 }')"
+            exit 1
+          }
 
       - name: Package
         run: |
