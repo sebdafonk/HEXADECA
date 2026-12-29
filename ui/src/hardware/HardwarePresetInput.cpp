@@ -126,6 +126,10 @@ namespace decatrack::ui
 
     void HardwareView::mouseWheelMove (const juce::MouseEvent& e, const juce::MouseWheelDetails& wheel)
     {
+        if (wheel.deltaY != 0.0f && (scrollSetExport (toBase (e.position), wheel.deltaY > 0.0f ? -3 : 3)
+                                     || scrollOctaList (toBase (e.position), wheel.deltaY > 0.0f ? -2 : 2)))
+            return;
+
         if (editor.presets->open && hw::kScreen.contains (toBase (e.position)) && wheel.deltaY != 0.0f)
             editor.presetScroll (wheel.deltaY > 0.0f ? -3 : 3);
     }

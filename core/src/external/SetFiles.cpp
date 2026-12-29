@@ -1,5 +1,7 @@
 #include <decatrack/core/external/SetFiles.h>
 
+#include "SetLayout.h"
+
 #include <algorithm>
 #include <charconv>
 #include <cstring>
@@ -8,16 +10,6 @@ namespace decatrack::external
 {
     namespace
     {
-        constexpr std::size_t kHeaderBytes = 22;        // en-tête d'un bank ou d'un markers
-        constexpr std::size_t kPatternHeaderBytes = 8;  // « PTRN » + 4
-        constexpr std::size_t kPartCount = 8;           // 4 en cours + 4 sauvegardées
-        constexpr std::size_t kChecksumBytes = 2;
-        constexpr std::size_t kMarkerBytes = 784;       // un slot : trim, boucle, 64 slices, nombre
-        constexpr std::size_t kMarkerEntries = 264;     // 136 Flex (dont 8 enregistreurs) + 128 Static
-
-        // Réglages en fin de pattern : après les 8 pistes audio et les 8 pistes MIDI.
-        constexpr std::size_t kSettingsOffset = kPatternHeaderBytes + kSetTracks * (kSetTrackBytes + kSetMidiTrackBytes);
-
         bool hasTag (std::span<const std::uint8_t> data, std::size_t offset, const char* tag) noexcept
         {
             const std::size_t n = std::strlen (tag);
@@ -240,8 +232,7 @@ namespace decatrack::external
             || slot < 0 || slot >= kSetSlots)
             return false;
 
-        constexpr std::size_t kFlexEntries = kMarkerEntries - static_cast<std::size_t> (kSetSlots); // 136 : avec les enregistreurs
-        const auto* entry = markers.data() + kHeaderBytes + (isStatic ? kFlexEntries : 0) * kMarkerBytes
+        const auto* entry = markers.data() + kHeaderBytes + (isStatic ? kFlexMarkerEntries : 0) * kMarkerBytes
                             + static_cast<std::size_t> (slot) * kMarkerBytes;
         out = {};
         out.trimStart = big32 (entry);

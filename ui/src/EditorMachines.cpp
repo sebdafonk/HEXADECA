@@ -1,5 +1,6 @@
 #include "PluginEditor.h"
 #include "PluginProcessor.h"
+#include "hardware/HardwareView.h"
 #include "PanelRenderer.h"
 
 #include <decatrack/core/session/ControlMapping.h>
@@ -46,10 +47,21 @@ namespace decatrack
     {
         const int track = selectedTrack;
         const auto ref = editRef();
-        const auto next = session::knobToMachine (position);
+        const auto wanted = session::knobToMachine (position);
+        const auto current = sound (track).machine;
+        const auto next = session::reachableMachine (project, track, current, wanted); // saute les interdites
 
-        if (sound (track).machine == next)
+        if (project.octatrack)
+            hardwareView->showMachinePanel(); // les machines permises, les autres barrées
+
+        if (next == current)
+        {
+            // Piste non conforme tournée du mauvais côté : le refus dit pourquoi rien ne bouge.
+            if (wanted != current && ! project.allowsMachine (track, current))
+                refuseMachine (track, wanted);
+
             return;
+        }
 
         processor.editProject ("Machine T" + std::to_string (track + 1), [&] (model::Project& p)
         {
@@ -65,6 +77,9 @@ namespace decatrack
     {
         const int track = selectedTrack;
         render::MultiChannelBuffer audio;
+
+        if (refuseMachine (track, model::MachineType::Flex)) // la piste passerait en FLEX
+            return;
 
         if (! processor.getEngine().looperCopy (track, audio))
         {

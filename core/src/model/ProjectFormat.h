@@ -128,6 +128,10 @@ namespace decatrack::model::format
     inline constexpr std::uint32_t kCrossfader = makeTag ('X', 'F', 'A', 'D');
     inline constexpr std::uint32_t kSceneMute = makeTag ('X', 'M', 'U', 'T');
     inline constexpr std::uint32_t kMasterTrack = makeTag ('M', 'T', 'R', 'K'); // u8 1 : la dernière piste traite le mix, puis u8 son numéro
+    // u8 1 : mode « Octatrack behaviour » [u8 1 : la piste master venait de la dernière piste], écrit
+    // avant les banks. Une piste absente d'une part a alors
+    // le son par défaut du mode (model::layoutDefaultSound) : MIDI sur T9 à T16.
+    inline constexpr std::uint32_t kOctaMode = makeTag ('O', 'C', 'T', 'M');
     inline constexpr std::uint32_t kRelativeSample = makeTag ('S', 'R', 'E', 'L');
     inline constexpr std::uint32_t kProjectLink = makeTag ('P', 'F', 'I', 'L');
     inline constexpr std::uint32_t kPool = makeTag ('P', 'O', 'O', 'L');
@@ -147,8 +151,9 @@ namespace decatrack::model
     namespace format
     {
         // Part (PartFormat.cpp) : contenu d'un chunk PART ou SPRT (sons des pistes et scènes).
-        // readPart renvoie false si corrompu.
-        void writePart (serial::ByteWriter& w, const Part& part);
+        // readPart renvoie false si corrompu. Une piste au son par défaut n'est pas écrite (celui du
+        // mode « Octatrack behaviour » avec octatrack) ; readPart complète la part qu'on lui donne.
+        void writePart (serial::ByteWriter& w, const Part& part, bool octatrack);
         bool readPart (serial::ByteReader& r, Part& part);
 
         // MasterMigration.cpp : fichiers à 10 pistes, la piste master passe de from à to (vide).

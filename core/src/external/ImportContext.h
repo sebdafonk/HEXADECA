@@ -5,6 +5,7 @@
 #include "ImportFxKnobs.h"
 #include "ImportPlayback.h"
 #include "ImportTone.h"
+#include "SetLayout.h"
 
 #include <decatrack/core/external/SetFiles.h>
 #include <decatrack/core/external/SetImport.h>
@@ -19,34 +20,6 @@
 
 namespace decatrack::external
 {
-    // Réglages par pas ou par scène : 32 octets, dans l'ordre lecture, LFO, AMP, effet 1, effet 2
-    // (6 chacun), puis les deux octets du verrou de sample. 0xFF : pas de lock.
-    inline constexpr std::size_t kLockBytes = 32;
-    inline constexpr std::size_t kLockPitch = 0;
-    inline constexpr std::size_t kLockStart = 1; // STRT : la slice jouée en mode SLICE
-    inline constexpr std::size_t kLockRate = 3; // RATE : machines Flex et Static seulement
-    inline constexpr std::size_t kLockRetrig = 4, kLockRetrigTime = 5; // RTRG, RTIM : idem
-    inline constexpr std::size_t kLockSample = 31;
-    inline constexpr std::size_t kLockSampleAlt = 30; // jamais vu dans les fichiers étudiés
-    inline constexpr std::uint8_t kNoLock = 0xff;
-    inline constexpr std::size_t kLockAmp = 12;     // page AMP : ATK, HOLD, REL, VOL, BAL, -
-    inline constexpr std::size_t kLockBalance = 16; // BAL de la page AMP
-    inline constexpr std::size_t kAmpAttack = 0, kAmpHold = 1, kAmpRelease = 2, kAmpVolume = 3, kAmpBalance = 4, kAmpXvolume = 5;
-    inline constexpr std::uint8_t kInfinite = 127;  // HOLD ou REL sans fin
-    inline constexpr std::size_t kTrigMask = 0x09, kLockOnlyMask = 0x19, kLockTable = 0x62; // dans un bloc de piste
-    inline constexpr std::size_t kTriglessMask = 0x11; // trigless trigs (sens supposé : jamais vu)
-
-    // Positions dans un bloc Part.
-    inline constexpr std::size_t kPartLevels = 0x1b;   // (mix, cue) par piste
-    inline constexpr std::size_t kPartParams = 0x123;  // LFO, AMP, effet 1, effet 2 (6 chacun)
-    inline constexpr std::size_t kPartParamsStride = 24;
-    inline constexpr std::size_t kPartAmp = kPartParams + 6;
-    inline constexpr std::size_t kPartScenes = 1643;   // 16 scènes x 8 pistes x 32 octets
-    inline constexpr std::size_t kLockFx = 18; // premier réglage de l'effet 1 dans un verrou (6 par effet)
-
-    // Lo-Fi de la machine (DIST, -, AMF, SRR, BRR, AMD) : les réglages qui ont un équivalent.
-    struct LofiKnob { std::size_t source; int knob; };
-    inline constexpr std::array<LofiKnob, 3> kLofiKnobs { { { 0, 2 }, { 3, 1 }, { 4, 0 } } }; // DRIV, SRAT, BITS
     inline float lofiValue (std::uint8_t value) noexcept { return static_cast<float> (value) / 127.0f; }
 
     // Delays d'une piste d'une part (bit 0 : FX1, bit 1 : FX2) : présents sur la machine, repris avec
@@ -64,6 +37,7 @@ namespace decatrack::external
         ImportReport& report;
         bool masterTrack = false;
         bool patternTempo = false;
+        bool octatrack = false;    // mode « Octatrack behaviour » : la piste 8 master reste sur T8
         bool trigSettings = false; // bank en cours : conditions et micro-timing lisibles
 
         // Bank en cours, par part et piste source : octet SEND (dans les verrous d'un pas ou d'une
@@ -95,10 +69,11 @@ namespace decatrack::external
         // (bit 0 : A/B, bit 1 : C/D, bit 2 : SRC3).
         std::array<std::array<unsigned, kSetTracks>, kSetParts> recordInputs {};
 
-        // Piste DecaTrack d'une piste source : la piste master va sur la dernière piste.
+        // Piste DecaTrack d'une piste source : la piste master va sur la dernière piste (sauf en mode
+        // « Octatrack behaviour », où la piste master est T8).
         int destinationTrack (int sourceTrack) const noexcept
         {
-            return masterTrack && sourceTrack == kSetTracks - 1 ? kNumTracks - 1 : sourceTrack;
+            return masterTrack && ! octatrack && sourceTrack == kSetTracks - 1 ? kNumTracks - 1 : sourceTrack;
         }
     };
 

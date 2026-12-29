@@ -1,5 +1,6 @@
 #include "ProjectFormat.h"
 
+#include <decatrack/core/model/OctaMode.h>
 #include <decatrack/core/model/PresetFormat.h>
 #include <decatrack/core/model/ProjectSerializer.h>
 
@@ -157,7 +158,7 @@ namespace decatrack::model
             }
         }
 
-        void writeBank (ByteWriter& w, const Bank& bank)
+        void writeBank (ByteWriter& w, const Bank& bank, bool octatrack)
         {
             for (int p = 0; p < kPatternsPerBank; ++p)
             {
@@ -175,12 +176,12 @@ namespace decatrack::model
             {
                 const auto& part = bank.parts[static_cast<std::size_t> (p)];
 
-                if (part.isDefault())
+                if (part == layoutDefaultPart (octatrack))
                     continue;
 
                 Chunk c (w, format::kPart);
                 w.u8 (byte (p));
-                format::writePart (w, part.get());
+                format::writePart (w, part.get(), octatrack);
             }
 
             for (int p = 0; p < kPartsPerBank; ++p)
@@ -192,18 +193,18 @@ namespace decatrack::model
 
                 Chunk c (w, format::kSavedPart);
                 w.u8 (byte (p));
-                format::writePart (w, saved->get());
+                format::writePart (w, saved->get(), octatrack);
             }
         }
 
-        bool bankIsDefault (const Bank& bank)
+        bool bankIsDefault (const Bank& bank, bool octatrack)
         {
             for (const auto& p : bank.patterns)
                 if (! p.isDefault())
                     return false;
 
             for (const auto& p : bank.parts)
-                if (! p.isDefault())
+                if (p != layoutDefaultPart (octatrack))
                     return false;
 
             for (const auto& p : bank.savedParts)
@@ -242,6 +243,15 @@ namespace decatrack::model
             Chunk c (w, format::kMasterTrack);
             w.u8 (1);
             w.u8 (byte (kMasterTrack)); // son numéro (absent avant les 16 pistes : T10)
+        }
+
+        if (project.octatrack)
+        {
+            Chunk c (w, format::kOctaMode);
+            w.u8 (1);
+
+            if (project.octaMasterFromLast)
+                w.u8 (1);
         }
 
         if (project.patternTempo)
@@ -322,12 +332,12 @@ namespace decatrack::model
         {
             const auto& bank = project.banks[static_cast<std::size_t> (b)];
 
-            if (bankIsDefault (bank))
+            if (bankIsDefault (bank, project.octatrack))
                 continue;
 
             Chunk c (w, format::kBank);
             w.u8 (byte (b));
-            writeBank (w, bank);
+            writeBank (w, bank, project.octatrack);
         }
 
         return bytes;

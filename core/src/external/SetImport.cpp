@@ -1,5 +1,6 @@
 #include "ImportContext.h"
 
+#include <decatrack/core/model/OctaMode.h>
 #include <decatrack/core/sample/AudioFileFormat.h>
 #include <decatrack/core/session/PatternEditing.h>
 #include <decatrack/core/session/SampleRelink.h>
@@ -296,6 +297,7 @@ namespace decatrack::external
         }
 
         ImportContext context { result.project, result.report, text->masterTrack };
+        context.octatrack = options.octatrack;
         auto folder = projectFolder.lexically_normal();
 
         if (! folder.has_filename()) // chemin terminé par un séparateur
@@ -304,7 +306,7 @@ namespace decatrack::external
         result.project.name = session::utf8FromPath (folder.filename());
         result.project.setTempo (text->tempo);
         result.project.patternTempo = context.patternTempo = text->patternTempo;
-        result.project.masterTrack = text->masterTrack;
+        result.project.masterTrack = text->masterTrack && ! options.octatrack; // en mode : T8, par le mode
         importMixer (result.project, result.report, text->mixer);
         const auto markers = readWorkFile (folder, "markers");
 
@@ -387,7 +389,17 @@ namespace decatrack::external
 
         result.report.ignore ("unreadable banks", unreadable);
 
-        if (text->masterTrack)
+        if (options.octatrack)
+        {
+            // Les pistes laissées vierges par l'import passent en machine MIDI ; T8 est master.
+            model::setOctaMode (result.project, true);
+            // La master du Set est sur T8 ; hors du mode, elle reviendra sur la dernière piste.
+            result.project.masterTrack = result.project.octaMasterFromLast = text->masterTrack;
+            result.report.notes.push_back (text->masterTrack
+                                               ? "Track 8 (master) imported as T8, master track in Octatrack behaviour."
+                                               : "T8 is the master track in Octatrack behaviour: its samples do not play.");
+        }
+        else if (text->masterTrack)
             result.report.notes.push_back ("Track 8 (master) imported as T" + std::to_string (kNumTracks)
                                            + ", set as master track.");
 

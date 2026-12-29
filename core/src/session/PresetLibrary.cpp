@@ -1,4 +1,5 @@
 #include <decatrack/core/session/PresetLibrary.h>
+#include <decatrack/core/model/OctaMode.h>
 
 #include <decatrack/core/model/PresetFormat.h>
 #include <decatrack/core/model/ProjectFile.h>
@@ -71,8 +72,10 @@ namespace decatrack::session
                 const model::TrackSound blank;
                 int tracks = 0;
 
+                // Une piste MIDI vierge d'un kit fait en mode Octatrack ne compte pas non plus.
                 for (int t = 0; t < kNumTracks; ++t)
-                    if (found->part.track (t) != blank || ! found->samples[static_cast<std::size_t> (t)].file.empty())
+                    if ((found->part.track (t) != blank && found->part.track (t) != model::layoutDefaultSound (true, t))
+                        || ! found->samples[static_cast<std::size_t> (t)].file.empty())
                         ++tracks;
 
                 entries.push_back ({ slot, found->name, 0, found->locked, tracks });

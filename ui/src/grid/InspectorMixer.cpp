@@ -1,5 +1,6 @@
 #include "InspectorView.h"
 #include "GridStyle.h"
+#include "OctaStyle.h"
 #include "PluginEditor.h"
 #include "PluginProcessor.h"
 
@@ -43,7 +44,12 @@ namespace decatrack::ui
         // Entrées A B et C D : volume (rangée du haut) et écoute directe vers le mix principal (en dessous).
         juce::Rectangle<float> inputGainBox (int pair) noexcept { return { 276.0f + 108.0f * (float) pair, 212.0f, 104.0f, 14.0f }; }
         juce::Rectangle<float> inputDirectBox (int pair) noexcept { return { 276.0f + 108.0f * (float) pair, 228.0f, 104.0f, 14.0f }; }
-        juce::Rectangle<float> groupBox (int group) noexcept { return { 1088.0f + 58.0f * (float) group, 212.0f, 56.0f, 30.0f }; }
+        // Mode Octatrack : « AUDIO 1-8 » et « MIDI 1-8 » prennent de la place à la touche KEYS.
+        juce::Rectangle<float> groupBox (int group, bool octa) noexcept
+        {
+            return octa ? juce::Rectangle<float> { 1052.0f + 77.0f * (float) group, 212.0f, 74.0f, 30.0f }
+                        : juce::Rectangle<float> { 1088.0f + 58.0f * (float) group, 212.0f, 56.0f, 30.0f };
+        }
         const char* pairName (int pair) noexcept { return pair == 0 ? "AB" : "CD"; }
 
         juce::String inputGainText (int pair, float unit)
@@ -58,7 +64,7 @@ namespace decatrack::ui
         // Chaînage du pattern : après N pas (0 : à la fin), et longueur maîtresse infinie.
         juce::Rectangle<float> chainBox() noexcept { return { 704.0f, 212.0f, 84.0f, 30.0f }; }
         juce::Rectangle<float> infiniteKey() noexcept { return { 792.0f, 212.0f, 52.0f, 30.0f }; }
-        juce::Rectangle<float> keyboardKey() noexcept { return { 892.0f, 212.0f, 190.0f, 30.0f }; }
+        juce::Rectangle<float> keyboardKey (bool octa) noexcept { return { 892.0f, 212.0f, octa ? 156.0f : 190.0f, 30.0f }; }
 
         // Clavier MIDI : canaux des pistes et AUTO CHANNEL.
         juce::String keyboardText (int channel, int autoChannel)
@@ -92,8 +98,8 @@ namespace decatrack::ui
 
         if (headerKey (Zone::StripDone).contains (pos))
             mixerShown = false;
-        else if (keyboardKey().contains (pos))
-            editor.showKeyboardMenu (onScreen (keyboardKey()));
+        else if (keyboardKey (editor.project.octatrack).contains (pos))
+            editor.showKeyboardMenu (onScreen (keyboardKey (editor.project.octatrack)));
         else if (cueLevelBox().contains (pos))
         {
             drag = Drag::CueLevel;
@@ -141,7 +147,7 @@ namespace decatrack::ui
         }
 
         for (int group = 0; group < kNumTrackGroups; ++group)
-            if (groupBox (group).contains (pos))
+            if (groupBox (group, editor.project.octatrack).contains (pos))
             {
                 editor.trackGroup = group;
                 return;
@@ -318,14 +324,19 @@ namespace decatrack::ui
 
         drawKey (g, { ControlKind::Key, cueTapKey(), editor.project.cuePostFader ? "CUE POST" : "CUE PRE", {}, -1 }, {});
         text (g, "MIXER", { 848, 212, 44, 30 }, mono (13.0f, true), colours::teal, juce::Justification::centredLeft);
-        drawKey (g, { ControlKind::Key, keyboardKey(), keyboardText (editor.processor.keyboardChannel(), editor.processor.autoChannel()), {}, -1 }, {});
+        drawKey (g, { ControlKind::Key, keyboardKey (editor.project.octatrack), keyboardText (editor.processor.keyboardChannel(), editor.processor.autoChannel()), {}, -1 }, {});
 
         for (int group = 0; group < kNumTrackGroups; ++group)
         {
             KeyLook look;
             look.glow = group == editor.trackGroup ? 1.0f : 0.0f;
             const int from = group * kTracksPerGroup;
-            drawKey (g, { ControlKind::Key, groupBox (group), juce::String (from + 1) + "-" + juce::String (juce::jmin (kNumTracks, from + kTracksPerGroup)), {}, -1 }, look);
+            auto name = juce::String (from + 1) + "-" + juce::String (juce::jmin (kNumTracks, from + kTracksPerGroup));
+
+            if (editor.project.octatrack)
+                name = model::isOctaMidiTrack (from) ? "MIDI 1-8" : "AUDIO 1-8";
+
+            drawKey (g, { ControlKind::Key, groupBox (group, editor.project.octatrack), name, {}, -1 }, look);
         }
 
         drawKey (g, { ControlKind::Key, headerKey (Zone::StripDone), "DONE", {}, -1, Icon::None, true }, {});
@@ -334,8 +345,17 @@ namespace decatrack::ui
         {
             const auto& mix = editor.project.trackMix (t);
             const float bal = mix.balance;
-            text (g, "T" + juce::String (t + 1), column (t).withHeight (16.0f), font (12.0f, true),
-                  t == editor.selectedTrack ? colours::teal : colours::label);
+            auto title = "T" + juce::String (t + 1);
+
+            if (editor.project.octatrack && model::isOctaMidiTrack (t))
+                title << "  MIDI " << juce::String (t - model::kOctaAudioTracks + 1);
+            else if (editor.project.octatrack && editor.project.isMaster (t))
+                title << "  MASTER";
+
+            const bool wrong = ! editor.project.allowsMachine (t, editor.sound (t).machine);
+            const auto plain = editor.project.octatrack && model::isOctaMidiTrack (t) ? octa::blue : colours::label;
+            text (g, wrong ? title + "  !" : title, column (t).withHeight (16.0f), font (12.0f, true),
+                  wrong ? octa::red : t == editor.selectedTrack ? colours::teal : plain);
             drawKnob (g, { ControlKind::Knob, balance (t), {}, {}, -1 }, 0.5f + 0.5f * bal);
             text (g, bal == 0.0f ? juce::String ("C") : (bal < 0.0f ? "L " : "R ") + juce::String (juce::roundToInt (std::abs (bal) * 100.0f)),
                   column (t).withY (318.0f).withHeight (16.0f), mono (11.0f), colours::lcdInk);

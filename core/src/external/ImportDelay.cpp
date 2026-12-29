@@ -11,7 +11,6 @@ namespace decatrack::external
 {
     namespace
     {
-        constexpr int kDelayPing = 0, kDelayDir = 2, kDelaySync = 3, kDelayLock = 4; // page SETUP : X, TAPE, DIR, SYNC, LOCK, PASS
         constexpr int kTimeKnob = 0, kFeedbackKnob = 1, kToneKnob = 2, kPingKnob = 4, kMixKnob = 5;
     }
 

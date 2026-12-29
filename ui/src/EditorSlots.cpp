@@ -73,6 +73,9 @@ namespace decatrack
         }
         else
         {
+            if (refuseMachine (track, model::MachineType::Flex))
+                return;
+
             processor.editProject ("Slot T" + std::to_string (track + 1),
                                    [&] (model::Project& p) { session::setTrackSlot (p, ref, track, slot); });
         }

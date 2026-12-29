@@ -14,6 +14,7 @@
 #include <decatrack/core/model/Project.h>
 #include <decatrack/core/sample/SampleManager.h>
 #include <decatrack/core/session/BankEditing.h>
+#include <decatrack/core/session/OctaCompliance.h>
 #include <decatrack/core/session/SampleAttributes.h>
 #include <juce_audio_processors/juce_audio_processors.h>
 
@@ -28,7 +29,7 @@ namespace decatrack
 {
     class DecaTrackProcessor;
     class MidiExportKey;
-    namespace ui { class InspectorView; class HardwareView; class ImportOverlay; struct SampleBrowser; }
+    namespace ui { class InspectorView; class HardwareView; class ImportOverlay; class SetExportJob; struct SampleBrowser; }
     // Éditeur à ratio fixe, à deux interfaces : la grille (ui/src/grid) et la façade matérielle (ui/src/hardware). Il garde une copie du projet
     // pour l'affichage ; toute modification passe par DecaTrackProcessor::editProject (undo, publication
     // vers l'audio sans verrou). Pattern montré (editRef) : le joué en lecture, sinon le choisi (2.8).
@@ -53,6 +54,8 @@ namespace decatrack
         void fileDragExit (const juce::StringArray& files) override;
         void filesDropped (const juce::StringArray& files, int x, int y) override;
 
+
+        void startSetExport (const juce::File& parent); // export du Set, sur un thread à part (aussi : captures)
 
     private:
         friend class ui::InspectorView;
@@ -375,6 +378,17 @@ namespace decatrack
         void dragCrossfader (const ui::Control& fader, float baseX);
         void refreshCrossfader();                 // automation : le curseur suit
 
+        // ---- EditorOcta.cpp (mode « Octatrack behaviour ») ----
+        void toggleOctaMode();                     // case du menu du projet ; montre les pistes non conformes
+        bool refuseMachine (int track, model::MachineType machine); // true : refusée, message montré
+        bool refuseContent (int blocked, const juce::String& what); // collage, RELOAD, kit : blocked >= 0
+        void chooseMachine (model::MachineType machine);
+        void goToViolation (const session::OctaViolation& violation);
+
+        // ---- EditorSetExport.cpp (export du Set, mode « Octatrack behaviour ») ----
+        void chooseSetExportFolder();
+        void closeSetExport();                          // en cours : abandonné
+
         // ---- EditorMachines.cpp (module 2.10) ----
         int shownPage() const;                    // page dont les encodeurs agissent (selon la machine)
         void setMachineKnob (float position, std::uint64_t mergeId);
@@ -502,6 +516,7 @@ namespace decatrack
         std::unique_ptr<ui::HardwareView> hardwareView;
         bool hardwarePanel = false;      // façade à pads ; sinon la vue grille, son séquenceur (réglage de la machine)
         std::unique_ptr<ui::ImportOverlay> importOverlay; // barre de progression, pendant un import
+        std::unique_ptr<ui::SetExportJob> setExport;      // export du Set : en cours, ou rapport affiché
 
         // Copie du projet pour l'affichage.
         model::Project project;

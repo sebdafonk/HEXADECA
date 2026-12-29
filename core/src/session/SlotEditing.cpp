@@ -86,7 +86,10 @@ namespace decatrack::session
 
         int assignTo (model::Project& project, PatternRef ref, int track, const std::string& file, bool streamed)
         {
-            if (! validRef (ref) || ! model::isValidTrack (track) || file.empty())
+            const auto machine = streamed ? model::MachineType::Static : model::MachineType::Flex;
+
+            // Mode Octatrack : un sample ne se charge pas sur une piste MIDI.
+            if (! validRef (ref) || ! model::isValidTrack (track) || file.empty() || ! project.allowsMachine (track, machine))
                 return -1;
 
             const auto& before = soundOf (project, ref, track);
@@ -106,7 +109,6 @@ namespace decatrack::session
                 return -1;
 
             setSlotFile (project, streamed, slot, file);
-            const auto machine = streamed ? model::MachineType::Static : model::MachineType::Flex;
 
             if (before.machine != machine || before.sampleSlot != slot)
             {

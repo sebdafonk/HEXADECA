@@ -41,6 +41,11 @@ namespace decatrack::ui
         int trackAt (juce::Point<float> basePos) const; // piste visée (fichiers déposés), ou -1
         static juce::Rectangle<float> midiKeyBounds() noexcept;
         int slotCellAt (juce::Point<float> basePos) const; // liste des slots ouverte : case visée, ou -1
+        // HardwareOcta.cpp (mode « Octatrack behaviour ») : la liste des pistes non conformes, s'il y en a,
+        // et le choix de la machine.
+        void showOctaListIfNeeded();
+        void showMachinePanel();
+        void showSetExport(); // HardwareExport.cpp : export du Set, sur l'écran
         void syncDeck(); // montre ou cache le grand écran (mixer, slots, éditeur de sample)
 
         void syncPresets(); // HardwarePresetInput.cpp : saisie du nom et de la recherche
@@ -58,6 +63,8 @@ namespace decatrack::ui
             Pad,                                                // rangées du bas
             SubPage, Strip, Cell, Graph, CondPrev, CondNext, MicroEarly, MicroLate, Slide, Trigless, OneShot, Clear, // écran
             CondList, SceneClear, ScreenSlots, ScreenLoad, ScreenEdit, ScreenMonitor,
+            OctaBadge, OctaRow, OctaGoTo, OctaDone, OctaBack, MachineBox, // mode Octatrack
+            ExportOpen, ExportDone, ExportBack,                  // export du Set
             LevelKnob, MuteKey, SoloKey,                         // mixer
             SeqGroup, SeqRuler, SeqTrack, SeqName, SeqMute, SeqSolo, SeqLevel, SeqStep, // séquenceur (vue grille)
             PresetKit,                                          // touche PRESET / KIT
@@ -117,6 +124,29 @@ namespace decatrack::ui
         void setUpPresetEntry();
         void drawPresets (juce::Graphics&) const;
         void drawPresetPanel (juce::Graphics&) const;
+
+        // HardwareOcta.cpp : mode Octatrack.
+        void openOctaList();
+        void closeOcta();
+        bool machinePanelShown() const;
+        void syncOcta();
+        std::optional<Hit> octaHit (juce::Point<float> basePos) const;
+        static juce::Rectangle<float> octaBounds (const Hit&);
+        void pressOcta (const Hit&);
+        void goToRow();
+        bool scrollOctaList (juce::Point<float> basePos, int rows); // false : liste fermée ou pointeur ailleurs
+        bool handleOctaKey (const juce::KeyPress&);                 // Échap, Entrée, haut / bas
+        void drawOctaFrame (juce::Graphics&) const;
+        void drawOctaBadge (juce::Graphics&) const;
+        void drawOctaList (juce::Graphics&) const;
+        void drawMachinePanel (juce::Graphics&) const;
+
+        // HardwareExport.cpp : export du Set (mode Octatrack).
+        bool setExportShown() const;
+        std::optional<Hit> setExportHit (juce::Point<float> basePos) const;
+        void pressSetExport (const Hit&);
+        bool scrollSetExport (juce::Point<float> basePos, int rows); // false : rien à défiler
+        void drawSetExport (juce::Graphics&) const;
 
         // HardwareDeck.cpp : le grand écran et les niveaux du mixer.
         static juce::Rectangle<float> levelKnob (int track) noexcept;
@@ -192,6 +222,10 @@ namespace decatrack::ui
         int dragKnob = 0;
         std::uint64_t mergeId = 0;
         int dragTrack = 0; // niveau du mixer en cours de réglage
+        bool octaList = false, machinePanel = false; // mode Octatrack : ce que montre l'écran à la place
+        int octaRow = 0, octaScroll = 0;
+        int exportScroll = 0; // rapport de l'export : première ligne montrée
+        int panelTrack = 0, panelPage = 0;           // choix de la machine : fermé si l'une change
         int arpStep = -1;       // machine MIDI, ARP SETUP : pas pressé
         bool arpMoved = false;  // le glisser a changé son décalage (sinon le relâchement l'active ou l'éteint)
         float arpStartY = 0.0f;

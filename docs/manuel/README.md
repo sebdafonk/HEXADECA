@@ -2,7 +2,7 @@
 
 HEXADECA is a sampler and sequencer with **16 audio tracks** (T1 to T16), available as a **VST3** plugin and a **Standalone** application for 64-bit Windows.
 
-This manual describes the version of 21 December 2026 (16 tracks, MIDI machine), with the panel layout of 22 December 2026. The screenshots show the demo project.
+This manual describes the version of 21 December 2026 (16 tracks, MIDI machine), with the panel layout of 22 December 2026 and the Octatrack behaviour option and Set export of 29 December 2026. The screenshots show the demo project.
 
 ## Contents
 
@@ -29,6 +29,7 @@ This manual describes the version of 21 December 2026 (16 tracks, MIDI machine),
 21. What is not available yet
 22. Troubleshooting
 23. The hardware panel (second interface)
+24. Octatrack behaviour (8 audio and 8 MIDI tracks)
 
 ## 1. Installation
 
@@ -615,6 +616,7 @@ In a DAW, the song keeps everything. **Click the project name** (top of the PROJ
 
 - **New project (empty)**, **New project (demo)**, **Open...**, **Save**, **Save as...**: a project is a `.dtpj` file, which you can use in any DAW and in Standalone. **Shift + click** the name: save right away.
 - **Right-click the name**: master track, Sync with the DAW, tempo per pattern, metronome and count-in, sample search folders.
+- **Octatrack behaviour** (project menu): a project setting that splits the tracks into 8 audio and 8 MIDI tracks (section 24).
 - **Missing sample**: project menu > Locate missing samples, then choose the folder to search.
 
 Tip: keep the samples in a subfolder next to the `.dtpj`.
@@ -677,6 +679,7 @@ The shortcuts need the HEXADECA window to have the focus; some DAWs keep the key
 - On the MIDI machine: recording notes and CCs, arpeggiating incoming notes, MIDI learn for the CC numbers, and importing the MIDI tracks of an external project.
 - The SPRING REVERB and DARK REVERB effects (greyed out in the list).
 - Volume and output of the metronome.
+- In the Octatrack Set export (section 24): arrangements, MIDI track LFOs and the arpeggiator key scale are not written.
 
 ## 22. Troubleshooting
 
@@ -781,3 +784,58 @@ These three views open large, over the screen, the encoders and the right-hand c
 ### Differences from the grid
 
 The grid shows the steps of 8 tracks at a time, with the level, mute and solo of each row; the hardware panel shows the steps of the selected track on its 16 pads. Everything else is identical.
+
+## 24. Octatrack behaviour (8 audio and 8 MIDI tracks)
+
+**Project menu > Octatrack behaviour** is a setting of the project, **off** by default. Turned on, the project follows the track layout of an Elektron Octatrack:
+
+- **T1 to T8** are **audio** tracks (FLEX, STAT, THRU, NBR, PICK);
+- **T9 to T16** are **MIDI** tracks (MIDI machine): MIDI 1 to MIDI 8;
+- **T8** is the **master track**.
+
+If the project used **T16 master track**, what T16 holds (sounds, scenes, trigs and mixer settings) moves to T8 and T16 becomes a MIDI track, provided T8 is still empty; turning the setting off moves it back. If T8 is already in use, nothing moves: T8 is the master track with its own settings. If you have set up or programmed T16 in the meantime, it stays as it is when you turn the setting off, the master processing stays on T8 and **T16 master track** is left off.
+
+A red **OCTATRACK MODE** light in the left column and a red frame around the screen show that it is on; they keep their colour whatever the SKIN. The pads read AUDIO, MASTER or MIDI 1 to 8, the boxes on the screen 1 to 7, MST and M1 to M8, the groups of the grid and of the mixer AUDIO 1-8 and MIDI 1-8, and the MIDI rows show their channel.
+
+![Octatrack behaviour](images/41-octatrack.png)
+
+### Locked machines
+
+T1 to T8 cannot take the MIDI machine, and T9 to T16 cannot take an audio machine. Changing **MACH** (encoder E, SETUP sub-page) shows the six machines, the forbidden ones struck through; click a machine to choose it, **Esc** to close.
+
+The same rule applies to loading a sample (refused on a MIDI track), to a preset or a kit, to pasting a part or a pattern and to RELOAD Part: what would put a forbidden machine on a track is refused as a whole, with a message that names the track. A project imported from an external sampler while the setting is on keeps it: the Set's track 8 stays on T8.
+
+![The machines of a MIDI track](images/43-octatrack-machine.png)
+
+### Tracks to fix
+
+Turning the setting on changes **nothing that you set**. Only the tracks T9 to T16 that were never touched (default sound, no scene lock, no trig) become MIDI tracks. Every other track with a forbidden machine is listed, with its bank, part, track, machine and the machine expected. The list opens when you turn the setting on and when you open such a project; the **n TO FIX** badge on the red light opens it again.
+
+![The tracks to fix](images/42-octatrack-list.png)
+
+Click a line, then **GO TO TRACK** (or double-click the line, or **Return**): HEXADECA selects a pattern of that bank which plays the part, then the track, and shows its machines. **DONE** closes the list. A track that is not compliant still plays; it is marked **NOT OK** on its pad and in red on the screen.
+
+Turning the setting off gives back FLEX to the MIDI tracks that are still empty; the others keep their machine. While it is on, the T16 master track option has no effect.
+
+### Exporting a Set for the machine
+
+**Project menu > Export Octatrack Set...** appears while the setting is on. It stays greyed out, with the number of tracks **to fix**, as long as a track is not compliant: nothing is exported until all of them are. Choose a folder; HEXADECA creates a Set folder inside, named after the project (16 characters at most), with:
+
+- **AUDIO/**: the samples of the Flex and Static slots, each with its **.ot** file (trim, loop point, slices, tempo, gain). The machine reads 44.1 kHz WAV or AIFF, 16 or 24 bit, mono or stereo: these files are copied as they are, the others are converted;
+- a project folder with **project**, **markers**, **bank01** to **bank16** and **arr01** to **arr08**, each as **.work** and **.strd**.
+
+Copy the Set folder to the card of the machine. Your project is not changed, and an existing folder is never overwritten.
+
+The screen then shows what was **written**, what was **approximated** and what was **left behind** (mouse wheel for the rest), with **OPEN FOLDER** and **DONE**.
+
+![Set export](images/44-octatrack-export.png)
+
+- **Format**: OS 1.30D, which later versions of the machine also open. With **tempo per pattern** on, OS 1.40 is used, the first one able to store it.
+- **Carried over**: machines, sample slots, pattern lengths and scales, per-track lengths and swing, trigs (sample, trigless, lock, record, one-shot, slide), parameter locks, conditions, micro-timing, trig counts, parts and their saved copy, scenes, AMP, filter, EQ, effects, LFOs, mixer levels, mutes, solos and cues, MIDI notes, arpeggiator and CCs.
+- **Approximated**: the curves of the machine are not published, so filter, effect, LFO, level and time settings are close but not identical: check them by ear. The MAIN level is written 6 dB above MASTER (the import lowers it by as much).
+- **Left behind**, when the project uses them: separate track outputs, MIDI IN and KEYS settings, MIDI learn, the pattern chain, the preset pool, envelope decay and sustain, a third EQ band, more than two effects per track (the filter and the EQ each take one), MIDI track LFOs, the arpeggiator key scale, reversed slices and slice gain.
+- **Flex memory**: the machine has about 80 MB of it; the report warns when the Flex samples are larger.
+
+The export has been checked by reading the Set back into HEXADECA, by comparing its files with those of the machine and by opening an exported project in an independent third-party project reader, **not on a machine**. Keep a copy of your card before loading an exported Set.
+
+*Octatrack is a trademark of Elektron. HEXADECA is an independent project, not affiliated with or endorsed by Elektron.*

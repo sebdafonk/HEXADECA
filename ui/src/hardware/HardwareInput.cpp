@@ -160,6 +160,17 @@ namespace decatrack::ui
             case Zone::MuteKey: editor.pressTrack (hit.index, true); break;
             case Zone::SoloKey: editor.toggleSolo (hit.index); break;
 
+            case Zone::OctaBadge:
+            case Zone::OctaRow:
+            case Zone::OctaGoTo:
+            case Zone::OctaDone:
+            case Zone::OctaBack:
+            case Zone::MachineBox: pressOcta (hit); break;
+
+            case Zone::ExportOpen:
+            case Zone::ExportDone:
+            case Zone::ExportBack: pressSetExport (hit); break;
+
             case Zone::ScreenSlots: editor.setStepMode (Mode::Slots); break;
             case Zone::ScreenLoad:  editor.openBrowser(); break;
             case Zone::ScreenMonitor: editor.toggleMonitor(); break;

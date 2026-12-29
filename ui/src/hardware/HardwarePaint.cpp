@@ -1,5 +1,6 @@
 #include "HardwareView.h"
 #include "HardwareGeometry.h"
+#include "OctaStyle.h"
 #include "PluginEditor.h"
 #include "PanelSkin.h"
 #include "PluginProcessor.h"
@@ -43,14 +44,18 @@ namespace decatrack::ui
         {
             if (editor.presets->open)
                 drawPresets (g);
+            else if (setExportShown())
+                drawSetExport (g);
             else
                 drawScreen (g);
 
             drawControls (g);
         }
 
+        drawOctaFrame (g);
         drawCrossfader (g);
         drawSections (g);
+        drawOctaBadge (g);
         drawPageKeys (g);
         drawTransport (g);
         drawPads (g);
@@ -132,8 +137,14 @@ namespace decatrack::ui
             const bool current = t == editor.selectedTrack;
             const bool sounding = editor.trackStates[(size_t) t] != TrackState::Stopped;
             const bool frozen = editor.delayControl() && (editor.freezeTracks >> t & 1u) != 0;
-            const auto colour = frozen ? colours::accent : sounding ? colours::teal : colours::accent;
-            const auto ink = mix.mute ? colours::red : mix.solo ? juce::Colours::white : mix.cue ? colours::teal : colour;
+            // Mode Octatrack : pistes MIDI en bleu, T8 « MST », piste non conforme en rouge avec « ! ».
+            const bool octa = editor.project.octatrack;
+            const bool wrong = ! editor.project.allowsMachine (t, editor.sound (t).machine);
+            const bool midiTrack = octa && model::isOctaMidiTrack (t);
+            const auto colour = wrong ? octa::red : frozen ? colours::accent : midiTrack ? octa::blue
+                                      : sounding ? colours::teal : colours::accent;
+            const auto ink = wrong ? octa::red : mix.mute ? colours::red : mix.solo ? juce::Colours::white
+                                   : mix.cue ? colours::teal : colour;
 
             if (current || frozen)
             {
@@ -142,12 +153,16 @@ namespace decatrack::ui
             }
             else
             {
-                g.setColour (mix.mute ? colours::red.withAlpha (0.7f) : colour.withAlpha (sounding || editor.dropTrack == t ? 0.9f : 0.35f));
+                const bool bright = sounding || editor.dropTrack == t || wrong || (octa && editor.project.isMaster (t));
+                g.setColour (mix.mute ? colours::red.withAlpha (0.7f) : colour.withAlpha (bright ? 0.9f : midiTrack ? 0.6f : 0.35f));
                 g.drawRoundedRectangle (cell, 3.0f, editor.dropTrack == t ? 2.0f : 1.0f);
             }
 
-            const auto mark = editor.project.isMaster (t) ? " MST" : mix.mute ? " M" : mix.solo ? " S" : mix.cue ? " C" : "";
-            grid::text (g, juce::String (t + 1) + mark, cell, grid::mono (12.0f, true), current || frozen ? grid::lcdBack : ink);
+            const auto mark = editor.project.isMaster (t) && ! octa ? " MST" : mix.mute ? " M" : mix.solo ? " S" : mix.cue ? " C" : "";
+            const auto number = ! octa ? juce::String (t + 1)
+                                : midiTrack ? "M" + juce::String (t - model::kOctaAudioTracks + 1)
+                                : editor.project.isMaster (t) ? juce::String ("MST") : juce::String (t + 1);
+            grid::text (g, number + (wrong ? " !" : mark), cell, grid::mono (12.0f, true), current || frozen ? grid::lcdBack : ink);
 
             const juce::Rectangle<float> meter (cell.getX() + 2.0f, cell.getBottom() + 2.0f, cell.getWidth() - 4.0f, 4.0f);
             g.setColour (colours::teal.withAlpha (0.15f));

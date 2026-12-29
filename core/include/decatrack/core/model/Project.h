@@ -25,6 +25,20 @@ namespace decatrack::model
 
     inline constexpr int kMasterTrack = kNumTracks - 1; // piste du mix quand masterTrack est actif
 
+    // Mode « Octatrack behaviour » : la première moitié des pistes est audio, la seconde MIDI, et la
+    // dernière piste audio est la piste master.
+    inline constexpr int kOctaAudioTracks = kNumTracks / 2;
+    inline constexpr int kOctaMasterTrack = kOctaAudioTracks - 1;
+
+    constexpr bool isOctaMidiTrack (int track) noexcept { return track >= kOctaAudioTracks && track < kNumTracks; }
+
+    // Machine qu'une piste peut choisir : sans le mode, toutes ; avec, MIDI sur les pistes MIDI
+    // seulement, et les machines audio sur les pistes audio seulement.
+    constexpr bool machineAllowed (bool octa, int track, MachineType machine) noexcept
+    {
+        return ! octa || isMidiMachine (machine) == isOctaMidiTrack (track);
+    }
+
     inline constexpr double kMinTempo = 20.0;
     inline constexpr double kMaxTempo = 300.0;
     inline constexpr double kDefaultTempo = 120.0;
@@ -58,6 +72,12 @@ namespace decatrack::model
         // Piste master : la dernière piste (kMasterTrack) ne joue pas de sample, elle traite le mix
         // principal par son filtre, son EQ, ses effets et sa tranche.
         bool masterTrack = false;
+        // « Octatrack behaviour » (model/OctaMode.h) : la piste master est alors kOctaMasterTrack,
+        // quel que soit masterTrack. Se change par setOctaMode, qui règle aussi les pistes vierges.
+        bool octatrack = false;
+        // En mode : la piste master (masterTrack) est passée de la dernière piste à kOctaMasterTrack ; la
+        // désactivation l'y ramène. Écrit avec le mode, dans le même chunk.
+        bool octaMasterFromLast = false;
         bool patternTempo = false; // chaque pattern a son tempo (hors DAW, ou Sync désactivé)
         // Dans un DAW : true, le plugin suit le tempo et la position de l'hôte ; false, il joue au tempo
         // du projet ou du pattern, l'hôte ne faisant que le lancer et l'arrêter. Sans effet en standalone.
@@ -86,7 +106,10 @@ namespace decatrack::model
 
         // Lecture (tous threads, sur un Project publié).
         const Pattern& pattern (int bank, int patternIndex) const;
-        bool isMaster (int track) const noexcept { return masterTrack && track == kMasterTrack; }
+        bool hasMaster() const noexcept { return masterTrack || octatrack; }
+        int masterTrackIndex() const noexcept { return octatrack ? kOctaMasterTrack : kMasterTrack; }
+        bool isMaster (int track) const noexcept { return hasMaster() && track == masterTrackIndex(); }
+        bool allowsMachine (int track, MachineType machine) const noexcept { return machineAllowed (octatrack, track, machine); }
         double tempoOf (int patternId) const noexcept; // tempo joué par ce pattern (identifiant global)
         const Part& part (int bank, int partIndex) const;
         const Part& partForPattern (int bank, int patternIndex) const;

@@ -96,6 +96,9 @@ add_executable(decatrack_core_tests
     core/TransientSliceTests.cpp
     core/MidiLearnTests.cpp
     core/RecShortcutsTests.cpp
+    core/SetExportRealTests.cpp
+    core/SetExportReportTests.cpp
+    core/SetExportTests.cpp
     core/SetImportTests.cpp
     core/ProjectExportTests.cpp
     core/SetImportMachinesTests.cpp
@@ -107,12 +110,15 @@ add_executable(decatrack_core_tests
     core/PatternTempoTests.cpp
     core/TempoSyncTests.cpp
     core/MasterTrackTests.cpp
+    core/OctaModeTests.cpp
+    core/OctaModeMasterTests.cpp
+    core/OctaModeRenderTests.cpp
     core/StepShortcutsTests.cpp
     core/FreezeTests.cpp
     core/MidiExportTests.cpp
     core/MidiFileTests.cpp)
 
-target_include_directories(decatrack_core_tests PRIVATE support)
+target_include_directories(decatrack_core_tests PRIVATE support ${CMAKE_SOURCE_DIR}/core/src/external)
 
 target_link_libraries(decatrack_core_tests PRIVATE decatrack::core Catch2::Catch2WithMain)
 

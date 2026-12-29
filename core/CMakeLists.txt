@@ -17,6 +17,7 @@ add_library(decatrack_core STATIC
     src/model/PatternFormat.cpp
     src/model/PartFormat.cpp
     src/model/MasterMigration.cpp
+    src/model/OctaMode.cpp
     src/model/TrigCondition.cpp
     src/model/MixFormat.cpp
     src/model/SampleFormat.cpp
@@ -86,6 +87,20 @@ add_library(decatrack_core STATIC
     src/sample/SampleManager.cpp
     src/sample/SampleOverview.cpp
     src/external/SetFiles.cpp
+    src/external/SetExport.cpp
+    src/external/ExportTemplates.cpp
+    src/external/ExportSamples.cpp
+    src/external/ExportAudio.cpp
+    src/external/ExportLockAmp.cpp
+    src/external/ExportLockEffects.cpp
+    src/external/ExportPartExtras.cpp
+    src/external/ExportPlanLfo.cpp
+    src/external/ExportProject.cpp
+    src/external/ExportPlan.cpp
+    src/external/ExportLocks.cpp
+    src/external/ExportMidi.cpp
+    src/external/ExportParts.cpp
+    src/external/ExportPatterns.cpp
     src/external/SetImport.cpp
     src/external/MissingSamples.cpp
     src/external/ImportReport.cpp
@@ -102,6 +117,7 @@ add_library(decatrack_core STATIC
     src/external/RexFile.cpp
     src/session/PatternEditing.cpp
     src/session/BankEditing.cpp
+    src/session/OctaCompliance.cpp
     src/session/LockEditing.cpp
     src/session/SceneEditing.cpp
     src/session/TrigEditing.cpp

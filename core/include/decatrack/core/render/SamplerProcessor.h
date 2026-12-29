@@ -368,7 +368,8 @@ namespace decatrack::render
         void takeOneShotCommands() noexcept;
         void publishOneShots() noexcept;
         void renderSegment (const AudioBlockView& output, int start, int end) noexcept;
-        void renderMaster (const AudioBlockView& output, int start, int numSamples, float* left, float* right) noexcept;
+        void renderMaster (int master, const AudioBlockView& output, int start, int numSamples, float* left,
+                           float* right) noexcept;
 
         // LFO (SamplerLfo.cpp).
         void beginLfoBlock (const Transport& transport) noexcept;

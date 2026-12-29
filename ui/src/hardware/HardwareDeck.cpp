@@ -59,6 +59,8 @@ namespace decatrack::ui
             closeEntry (false);
             repaint();
         }
+
+        syncOcta();
     }
 
     void HardwareView::closeDeck()

@@ -1,5 +1,6 @@
 #include "PluginEditor.h"
 #include "ImportOverlay.h"
+#include "SetExportJob.h"
 #include "MidiExportKey.h"
 #include "PanelAssets.h"
 #include "PluginProcessor.h"
@@ -79,6 +80,7 @@ namespace decatrack
 
         width = juce::jlimit (kMinWidth, kMaxWidth, width);
         setSize (width, heightFor (width));
+        hardwareView->showOctaListIfNeeded(); // mode Octatrack : ce qui reste à corriger
 
         for (int knob = 0; knob < control::kNumKnobTargets; ++knob)
             processor.getMidiRemote().takeKnob (knob); // CC reçus fenêtre fermée : périmés
@@ -93,6 +95,7 @@ namespace decatrack
     {
         stopTimer();
         importOverlay.reset(); // fenêtre fermée pendant un import : abandonné
+        setExport.reset();     // idem pour l'export du Set
         processor.getSettings().setEditorWidth (juce::roundToInt ((float) getWidth() / kWindowPerContent));
         releasePlayedKey(); // éditeur fermé touche enfoncée
         closeBrowser();     // et la pré-écoute s'arrête

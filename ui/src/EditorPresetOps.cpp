@@ -1,6 +1,7 @@
 #include "PluginEditor.h"
 #include "PluginProcessor.h"
 
+#include <decatrack/core/model/OctaMode.h>
 #include <decatrack/core/session/PresetTransfer.h>
 
 #include <algorithm>
@@ -170,6 +171,12 @@ namespace decatrack
                     {
                         endPreview();
                         int loaded = 0;
+
+                        if (refuseContent (session::blockedTrack (project, *model::layoutDefaultPart (project.octatrack),
+                                                                  session::kitContent (project, *kit)),
+                                           "KIT NOT LOADED"))
+                            break;
+
                         processor.editProject ("Kit to empty patterns",
                                                [&] (model::Project& p) { loaded = session::loadKitToEmptyPatterns (p, *kit); });
                         refreshProject();

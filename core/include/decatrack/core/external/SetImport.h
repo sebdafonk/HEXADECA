@@ -37,6 +37,10 @@ namespace decatrack::external
         // vide : <dossier du projet>/../AUDIO.
         std::filesystem::path audioFolder;
 
+        // Projet en mode « Octatrack behaviour » : l'importé y reste (piste 8 master sur T8, pistes
+        // T9 à T16 en machine MIDI).
+        bool octatrack = false;
+
         // Dossiers de samples de l'utilisateur : ce qui manque au Set y est cherché par son nom,
         // dans l'ordre. À faire ici : tempo, trim et slices demandent le fichier.
         std::vector<std::filesystem::path> sampleFolders;

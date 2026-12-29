@@ -2,6 +2,7 @@
 #include "HardwareGeometry.h"
 #include "HardwarePixel.h"
 #include "PluginEditor.h"
+#include "SetExportJob.h"
 #include "grid/GridStyle.h"
 
 #include <decatrack/core/session/BankEditing.h>
@@ -124,6 +125,17 @@ namespace decatrack::ui
 
     bool HardwareView::handleMenuKey (const juce::KeyPress& key)
     {
+        if (handleOctaKey (key))
+            return true;
+
+        // Rapport de l'export du Set : Échap ou Entrée le ferment (pas pendant l'écriture).
+        if (setExportShown() && editor.setExport->finished()
+            && (key.getKeyCode() == juce::KeyPress::escapeKey || key.getKeyCode() == juce::KeyPress::returnKey))
+        {
+            editor.closeSetExport();
+            return true;
+        }
+
         const auto mods = key.getModifiers();
         const int code = key.getKeyCode();
 

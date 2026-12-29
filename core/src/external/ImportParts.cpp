@@ -21,23 +21,6 @@ namespace decatrack::external
 
     namespace
     {
-        // Positions dans un bloc Part.
-        constexpr std::size_t kFx1Types = 9, kFx2Types = 17;    // un octet par piste
-        constexpr std::size_t kSideScenes = 0x19;               // scène de A, puis de B
-        constexpr std::size_t kMachines = 0x2b;                 // un octet par piste
-        constexpr std::size_t kPlayback = 0x33;                 // 5 machines x 6 réglages par piste
-        constexpr std::size_t kPlaybackStride = 30;
-        constexpr std::size_t kPlaybackSetup = 0x1e3;          // XLOOP, SLIC, LEN, RATE, TSTR, TSNS : 5 machines
-        constexpr std::size_t kSetupSlice = 1;
-        constexpr std::size_t kSlots = 0x2d3;                   // Static, Flex, ?, ?, enregistreur
-        constexpr std::size_t kSlotsStride = 5;
-        constexpr std::size_t kTrackSetups = 0x2fb;            // pages SETUP : LFO, AMP, effet 1, effet 2, ? (6 chacun)
-        constexpr std::size_t kTrackSetupsStride = 30;
-        constexpr int kDelayLock = 4;                           // SETUP du delay : X, TAPE, DIR, SYNC, LOCK, PASS
-        constexpr std::uint8_t kDelayType = 8;
-        constexpr std::uint8_t kLofiType = 28;
-        constexpr std::uint8_t kDefaultLevel = 108;
-
         constexpr std::uint8_t kAmpDefaults[6] = { 0, 127, 127, 64, 64, 127 };
 
         std::optional<model::MachineType> machineFromByte (std::uint8_t code) noexcept

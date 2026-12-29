@@ -47,6 +47,12 @@ namespace decatrack
             if (! isAudioFile (path))
                 continue;
 
+            if (! project.allowsMachine (track, model::MachineType::Flex)) // mode Octatrack : piste MIDI
+            {
+                rexError = session::lockedMessage (track);
+                break;
+            }
+
             auto file = juce::File (path).getFullPathName().toStdString(); // UTF-8, comme le projet
             session::RexLoopInfo loop;
             const bool rex = session::isRexFile (file);

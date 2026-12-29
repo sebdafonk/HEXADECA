@@ -1,5 +1,8 @@
 #include <decatrack/core/session/BankEditing.h>
 
+#include <decatrack/core/model/OctaMode.h>
+#include <decatrack/core/session/OctaCompliance.h>
+
 #include <algorithm>
 
 namespace decatrack::session
@@ -131,10 +134,52 @@ namespace decatrack::session
         return writeStep (project, ref, track, step, model::Step {});
     }
 
+    namespace
+    {
+        // Le pattern collé apporte sa part quand celle qu'il vise n'a jamais été réglée.
+        bool pastesPatternPart (const model::Project& project, PatternRef ref, const Clipboard& clipboard)
+        {
+            return clipboard.pattern && clipboard.patternPart
+                   && project.part (ref.bank, clipboard.pattern->partIndex) == *model::layoutDefaultPart (project.octatrack);
+        }
+    }
+
+    int pastePatternBlocker (const model::Project& project, PatternRef ref, const Clipboard& clipboard)
+    {
+        if (! validRef (ref) || ! pastesPatternPart (project, ref, clipboard))
+            return -1;
+
+        return blockedTrack (project, ref.bank, clipboard.pattern->partIndex,
+                             model::conformBlankTracks (*clipboard.patternPart, project.octatrack));
+    }
+
+    int pastePartBlocker (const model::Project& project, int bank, int part, const Clipboard& clipboard)
+    {
+        return validPart (bank, part) && clipboard.part
+                   ? blockedTrack (project, bank, part, model::conformBlankTracks (*clipboard.part, project.octatrack))
+                   : -1;
+    }
+
+    int reloadPartBlocker (const model::Project& project, int bank, int part)
+    {
+        if (! partSaved (project, bank, part))
+            return -1;
+
+        const auto& saved = project.banks[static_cast<std::size_t> (bank)].savedParts[static_cast<std::size_t> (part)];
+        return blockedTrack (project, bank, part, saved->get());
+    }
+
     bool pastePattern (model::Project& project, PatternRef ref, const Clipboard& clipboard)
     {
-        if (! validRef (ref) || ! clipboard.pattern)
+        if (! validRef (ref) || ! clipboard.pattern || pastePatternBlocker (project, ref, clipboard) >= 0)
             return false;
+
+        const int part = clipboard.pattern->partIndex;
+        const bool withPart = pastesPatternPart (project, ref, clipboard);
+        model::Part incoming;
+
+        if (withPart)
+            incoming = model::conformBlankTracks (*clipboard.patternPart, project.octatrack);
 
         bool changed = false;
 
@@ -144,17 +189,16 @@ namespace decatrack::session
             changed = true;
         }
 
-        const int part = clipboard.pattern->partIndex;
-
-        if (clipboard.patternPart && project.part (ref.bank, part) == model::Part {})
-            changed = replacePart (project, ref.bank, part, *clipboard.patternPart) || changed;
+        if (withPart)
+            changed = replacePart (project, ref.bank, part, incoming) || changed;
 
         return changed;
     }
 
     bool pastePart (model::Project& project, int bank, int part, const Clipboard& clipboard)
     {
-        return validPart (bank, part) && clipboard.part && replacePart (project, bank, part, *clipboard.part);
+        return validPart (bank, part) && clipboard.part && pastePartBlocker (project, bank, part, clipboard) < 0
+               && replacePart (project, bank, part, model::conformBlankTracks (*clipboard.part, project.octatrack));
     }
 
     bool clearPattern (model::Project& project, PatternRef ref)
@@ -174,7 +218,7 @@ namespace decatrack::session
 
     bool clearPart (model::Project& project, int bank, int part)
     {
-        return validPart (bank, part) && replacePart (project, bank, part, model::Part {});
+        return validPart (bank, part) && replacePart (project, bank, part, *model::layoutDefaultPart (project.octatrack));
     }
 
     bool savePart (model::Project& project, int bank, int part)
@@ -194,7 +238,7 @@ namespace decatrack::session
 
     bool reloadPart (model::Project& project, int bank, int part)
     {
-        if (! partModified (project, bank, part))
+        if (! partModified (project, bank, part) || reloadPartBlocker (project, bank, part) >= 0)
             return false;
 
         auto& content = project.banks[static_cast<std::size_t> (bank)];

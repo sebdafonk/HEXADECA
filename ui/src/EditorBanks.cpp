@@ -220,6 +220,12 @@ namespace decatrack
             return;
         }
 
+        // Mode Octatrack : un collage qui mettrait une machine non permise est refusé en entier.
+        if (paste && refuseContent (onPart ? session::pastePartBlocker (project, ref.bank, part, clipboard)
+                                           : session::pastePatternBlocker (project, ref, clipboard),
+                                    "NOT PASTED"))
+            return;
+
         lockStep = -1;
         processor.editProject ((paste ? "Paste " : "Clear ") + name, [&] (model::Project& p)
         {

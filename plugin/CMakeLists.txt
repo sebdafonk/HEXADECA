@@ -56,8 +56,12 @@ target_sources(DecaTrack
         ${PROJECT_SOURCE_DIR}/ui/src/EditorBanks.cpp
         ${PROJECT_SOURCE_DIR}/ui/src/EditorBankLooks.cpp
         ${PROJECT_SOURCE_DIR}/ui/src/EditorProject.cpp
+        ${PROJECT_SOURCE_DIR}/ui/src/EditorOcta.cpp
         ${PROJECT_SOURCE_DIR}/ui/src/EditorImport.cpp
         ${PROJECT_SOURCE_DIR}/ui/src/ImportOverlay.cpp
+        ${PROJECT_SOURCE_DIR}/ui/src/SetExportJob.cpp
+        ${PROJECT_SOURCE_DIR}/ui/src/EditorSetExport.cpp
+        ${PROJECT_SOURCE_DIR}/ui/src/hardware/HardwareExport.cpp
         ${PROJECT_SOURCE_DIR}/ui/src/EditorSampleFolders.cpp
         ${PROJECT_SOURCE_DIR}/ui/src/EditorManual.cpp
         ${PROJECT_SOURCE_DIR}/ui/src/EditorScenes.cpp
@@ -102,6 +106,8 @@ target_sources(DecaTrack
         ${PROJECT_SOURCE_DIR}/ui/src/hardware/HardwareScreen.cpp
         ${PROJECT_SOURCE_DIR}/ui/src/hardware/HardwareGestures.cpp
         ${PROJECT_SOURCE_DIR}/ui/src/hardware/HardwareMenu.cpp
+        ${PROJECT_SOURCE_DIR}/ui/src/hardware/HardwareOcta.cpp
+        ${PROJECT_SOURCE_DIR}/ui/src/hardware/HardwareOctaPaint.cpp
         ${PROJECT_SOURCE_DIR}/ui/src/hardware/HardwarePads.cpp
         ${PROJECT_SOURCE_DIR}/ui/src/hardware/HardwareDeck.cpp
         ${PROJECT_SOURCE_DIR}/ui/src/hardware/HardwareEntry.cpp

@@ -13,7 +13,6 @@ namespace decatrack::external
 {
     namespace
     {
-        constexpr std::size_t kTrigSettings = 0x8a2;  // 2 octets par pas
         constexpr std::size_t kOldMicro = 0x8a2;      // anciens fichiers : 64 octets à 0...
         constexpr std::size_t kOldCounts = 0x8e2;     // ... puis 64 octets à 1
         constexpr int kFirstPercent = 9, kFirstRatio = 30, kNumConditions = 65;

@@ -1,6 +1,7 @@
 #include "PluginEditor.h"
 #include "PluginProcessor.h"
 
+#include <decatrack/core/model/OctaMode.h>
 #include <decatrack/core/session/PresetTransfer.h>
 
 #include <algorithm>
@@ -190,6 +191,9 @@ namespace decatrack
         const int track = selectedTrack;
         bool placed = true;
 
+        if (refuseMachine (track, preset.sound.machine))
+            return;
+
         processor.editProject ("Load preset T" + std::to_string (track + 1),
                                [&] (model::Project& p) { placed = session::applyPreset (p, ref, track, preset); });
         refreshProject();
@@ -203,6 +207,9 @@ namespace decatrack
         const auto ref = editRef();
         const int part = pattern().partIndex;
         bool placed = true;
+
+        if (refuseContent (session::blockedTrack (project, ref.bank, part, session::kitContent (project, kit)), "KIT NOT LOADED"))
+            return;
 
         processor.editProject ("Load kit", [&] (model::Project& p) { placed = session::applyKit (p, ref.bank, part, kit); });
         refreshProject();

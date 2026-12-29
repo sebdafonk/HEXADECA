@@ -345,7 +345,11 @@ namespace decatrack
         }
         else if (session::pageSetupKnob (shownPage(), knob - ui::kKnobFirstParam) != session::SetupKnob::None)
         {
-            setKnobValue (knob, 0.0f, 0); // slices off, BPM inconnu
+            // MACH : FLEX, sauf sur une piste MIDI du mode Octatrack (dernière position). Sinon slices
+            // off, BPM inconnu.
+            const bool midiMachine = project.octatrack && model::isOctaMidiTrack (selectedTrack)
+                                     && session::pageSetupKnob (shownPage(), knob - ui::kKnobFirstParam) == session::SetupKnob::Machine;
+            setKnobValue (knob, midiMachine ? 1.0f : 0.0f, 0);
         }
         else if (const auto id = knobParam (knob); id && lockedStep() >= 0) // pas sélectionné : enlève le lock
         {

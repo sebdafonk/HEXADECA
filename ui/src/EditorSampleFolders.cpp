@@ -24,8 +24,9 @@ namespace decatrack
         menu.addItem (kGridView, "Grid", true, ! hardwarePanel);
         menu.addItem (kHardwareView, "Hardware panel", true, hardwarePanel);
         menu.addSeparator();
-        menu.addItem (kMasterTrack, "T" + juce::String (kNumTracks) + " master track (processes the mix)", true,
-                      project.masterTrack);
+        // En mode Octatrack, T8 est la piste master : la case est cochée et ne se change pas.
+        menu.addItem (kMasterTrack, "T" + juce::String (project.masterTrackIndex() + 1) + " master track (processes the mix)",
+                      ! project.octatrack, project.hasMaster());
         menu.addSectionHeader ("Tempo");
         const bool standalone = processor.wrapperType == juce::AudioProcessor::wrapperType_Standalone;
         menu.addItem (kTempoSync, "Sync tempo with DAW", ! standalone, ! standalone && project.tempoSync);

@@ -1,5 +1,6 @@
 #include "HardwareView.h"
 #include "HardwareGeometry.h"
+#include "OctaStyle.h"
 #include "PluginEditor.h"
 #include "PluginProcessor.h"
 #include "grid/GridStyle.h"
@@ -153,8 +154,12 @@ namespace decatrack::ui
             KeyLook look;
             look.glow = group == editor.trackGroup ? 1.0f : 0.0f;
             const int first = group * kTracksPerGroup;
-            key (g, { Zone::SeqGroup, group },
-                 "T" + juce::String (first + 1) + "-T" + juce::String (juce::jmin (kNumTracks, first + kTracksPerGroup)), look);
+            auto name = "T" + juce::String (first + 1) + "-T" + juce::String (juce::jmin (kNumTracks, first + kTracksPerGroup));
+
+            if (editor.project.octatrack) // les lots sont les deux familles de pistes
+                name = model::isOctaMidiTrack (first) ? "MIDI 1-8" : "AUDIO 1-8";
+
+            key (g, { Zone::SeqGroup, group }, name, look);
         }
 
         for (int column = 0; column < kNumSteps; ++column)
@@ -227,18 +232,30 @@ namespace decatrack::ui
     void HardwareView::drawSequencerName (juce::Graphics& g, int track, bool current, bool audible) const
     {
         const auto name = boundsOf ({ Zone::SeqName, track });
-        g.setColour (current ? colours::accent : grid::lcdBack);
+        const auto& sound = editor.sound (track);
+        // Mode Octatrack : pistes MIDI en bleu, piste non conforme en rouge.
+        const bool wrong = ! editor.project.allowsMachine (track, sound.machine);
+        const bool midiTrack = editor.project.octatrack && model::isOctaMidiTrack (track);
+        const auto colour = wrong ? octa::red : midiTrack ? octa::blue : colours::accent;
+        g.setColour (current ? colour : grid::lcdBack);
         g.fillRoundedRectangle (name, 4.0f);
-        g.setColour (colours::accent.withAlpha (0.4f));
+        g.setColour (colour.withAlpha (wrong || midiTrack ? 0.85f : 0.4f));
         g.drawRoundedRectangle (name, 4.0f, 1.0f);
 
-        const auto ink = (current ? grid::lcdBack : colours::accent).withAlpha (audible ? 1.0f : 0.4f);
-        const auto& sound = editor.sound (track);
+        const auto ink = (current ? grid::lcdBack : colour).withAlpha (audible ? 1.0f : 0.4f);
         const bool streamed = sound.machine == model::MachineType::Static;
         const char* machines = "FSTNPM"; // ordre de MachineType
         juce::String label = "-";
 
-        if (editor.project.isMaster (track))
+        if (wrong)
+            label = "NOT OK : " + juce::String (session::machineName (sound.machine));
+        else if (midiTrack)
+        {
+            const int channel = juce::roundToInt (sound.param (model::ParamId::MidiChannel));
+            label = "MIDI " + juce::String (track - model::kOctaAudioTracks + 1) + (channel >= 17 ? juce::String ("  CH OFF")
+                        : "  CH " + juce::String (channel == 0 ? editor.project.trackMidiChannel (track) : channel));
+        }
+        else if (editor.project.isMaster (track))
             label = "MASTER";
         else if (sound.machine != model::MachineType::Flex && ! streamed)
         {
@@ -261,14 +278,16 @@ namespace decatrack::ui
 
         const bool midiIn = editor.project.trackMidiInput (track) && ! model::isLiveMachine (sound.machine)
                             && ! model::isMidiMachine (sound.machine) && ! editor.project.isMaster (track);
-        text (g, label, name.reduced (5.0f, 0.0f).withTrimmedRight (midiIn ? 40.0f : 12.0f), mono (11.0f), ink,
+        const float margin = midiIn ? 40.0f : midiTrack || wrong ? 0.0f : 12.0f; // lettre de la machine
+        text (g, label, name.reduced (5.0f, 0.0f).withTrimmedRight (margin), mono (11.0f, midiTrack || wrong), ink,
               juce::Justification::centredLeft);
 
         if (midiIn) // ses trigs sont ignorés : les notes reçues la jouent
             text (g, "MIDI", name.reduced (5.0f, 0.0f).withTrimmedRight (12.0f), mono (9.0f, true), ink, juce::Justification::centredRight);
 
-        text (g, juce::String::charToString ((juce::juce_wchar) machines[(int) sound.machine]), name.reduced (5.0f, 0.0f),
-              mono (11.0f, true), ink, juce::Justification::centredRight);
+        if (! midiTrack && ! wrong) // le texte dit déjà la machine
+            text (g, juce::String::charToString ((juce::juce_wchar) machines[(int) sound.machine]), name.reduced (5.0f, 0.0f),
+                  mono (11.0f, true), ink, juce::Justification::centredRight);
 
         // État de la piste : elle sonne, recorder ou looper qui enregistre (rouge), overdub.
         if (const auto state = editor.trackStates[(size_t) track]; state != TrackState::Stopped)

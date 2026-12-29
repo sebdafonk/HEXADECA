@@ -49,6 +49,12 @@ namespace decatrack::session
     bool pastePattern (model::Project& project, PatternRef ref, const Clipboard& clipboard);
     bool pastePart (model::Project& project, int bank, int part, const Clipboard& clipboard);
 
+    // Mode « Octatrack behaviour » : première piste qui fait refuser le collage (ou le RELOAD Part),
+    // -1 : aucun refus. pastePattern, pastePart et reloadPart refusent d'eux-mêmes.
+    int pastePatternBlocker (const model::Project& project, PatternRef ref, const Clipboard& clipboard);
+    int pastePartBlocker (const model::Project& project, int bank, int part, const Clipboard& clipboard);
+    int reloadPartBlocker (const model::Project& project, int bank, int part);
+
     // Vident un pattern (il garde sa part) ou une part (sons par défaut, sans sample). true si
     // changement.
     bool clearPattern (model::Project& project, PatternRef ref);

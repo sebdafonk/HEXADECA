@@ -253,6 +253,9 @@ namespace decatrack::render
             if (recorded != 0)
                 std::fill (capture.begin(), capture.end(), 0.0f);
 
+            // La piste master se rend après toutes les autres (T8 en mode Octatrack, sinon la dernière).
+            const int master = project->hasMaster() ? project->masterTrackIndex() : -1;
+
             for (int track = 0; track < kNumTracks; ++track)
             {
                 auto& trackVoice = voices[static_cast<std::size_t> (track)];
@@ -262,9 +265,11 @@ namespace decatrack::render
                 const bool sounding = rack.isSounding (track);
                 const bool feeds = track + 1 < kNumTracks && rack.takesNeighbor (track + 1);
 
-                if (project->isMaster (track))
+                if (track == master)
                 {
-                    renderMaster (output, start, n, left, right);
+                    if (feeds)
+                        rack.clearFeed (n);
+
                     continue;
                 }
 
@@ -298,6 +303,9 @@ namespace decatrack::render
                                 feeds ? rack.feedLeft() : nullptr, feeds ? rack.feedRight() : nullptr);
             }
 
+            if (master >= 0)
+                renderMaster (master, output, start, n, left, right);
+
             if (recorded != 0)
             {
                 constexpr int mainChannel = kMainOutputBus * kChannelsPerBus;
@@ -312,14 +320,13 @@ namespace decatrack::render
         }
     }
 
-    // Piste master : les autres pistes sont déjà dans le mix principal (elle est la dernière). On le
+    // Piste master : les autres pistes sont déjà dans le mix principal (elle se rend en dernier). On le
     // reprend, on le fait passer par son traitement, et on le remet par sa tranche.
-    void SamplerProcessor::renderMaster (const AudioBlockView& output, int start, int numSamples,
+    void SamplerProcessor::renderMaster (int master, const AudioBlockView& output, int start, int numSamples,
                                          float* left, float* right) noexcept
     {
-        static_assert (model::kMasterTrack == kNumTracks - 1, "la piste master se rend en dernier");
         constexpr int mainChannel = kMainOutputBus * kChannelsPerBus;
-        constexpr auto track = static_cast<std::size_t> (model::kMasterTrack);
+        const auto track = static_cast<std::size_t> (master);
 
         std::fill (left, left + numSamples, 0.0f);
         std::fill (right, right + numSamples, 0.0f);
@@ -343,7 +350,7 @@ namespace decatrack::render
         }
 
         effects[track].process (left, right, numSamples);
-        mixer.addTrack (model::kMasterTrack, left, right, numSamples, output, start);
+        mixer.addTrack (master, left, right, numSamples, output, start);
     }
 
     int SamplerProcessor::applyTempo (Transport& transport, int maxSamples) noexcept

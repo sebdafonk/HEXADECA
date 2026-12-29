@@ -10,8 +10,6 @@ namespace decatrack::external
 {
     namespace
     {
-        constexpr std::size_t kRecorderSetups = 0x60b; // 8 pistes x 12 octets, avant les scènes
-        constexpr std::size_t kRecorderStride = 12;
         constexpr std::size_t kRecIn = 0, kRecInCd = 1, kRecLength = 2, kRecTrig = 3, kRecFadeIn = 6, kRecFadeOut = 7;
         // INAB, INCD, RLEN, TRIG, SRC3, LOOP, FIN, FOUT, AB, QREC, QPL, CD (12 octets, vérifié sur 576 banks).
         constexpr std::size_t kRecSource3 = 4, kRecLoop = 5, kRecMonitorAb = 8, kRecQuantRec = 9, kRecQuantPlay = 10, kRecMonitorCd = 11;

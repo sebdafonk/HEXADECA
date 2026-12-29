@@ -1,5 +1,6 @@
 #include "ProjectFormat.h"
 
+#include <decatrack/core/model/OctaMode.h>
 #include <decatrack/core/model/PresetFormat.h>
 #include <decatrack/core/model/ProjectSerializer.h>
 
@@ -41,7 +42,7 @@ namespace decatrack::model
                 }
                 else
                 {
-                    Part saved;
+                    Part saved = *layoutDefaultPart (project.octatrack); // ses pistes absentes du fichier
                     if (! format::readPart (body, saved)) return false;
 
                     if (isValidBank (bank) && isValidPartIndex (index))
@@ -141,6 +142,16 @@ namespace decatrack::model
                     if (! body.u8 (on)) return false;
                     project.masterTrack = on != 0;
                     tenTrackMaster = on != 0 && body.remaining() == 0;
+                }
+                else if (tag == format::kOctaMode)
+                {
+                    std::uint8_t on = 0;
+                    if (! body.u8 (on)) return false;
+                    applyOctaLayout (project, on != 0); // avant les banks : le projet est encore vierge
+
+                    std::uint8_t fromLast = 0; // absent : la master ne venait pas de la dernière piste
+                    if (body.remaining() > 0 && ! body.u8 (fromLast)) return false;
+                    project.octaMasterFromLast = on != 0 && fromLast != 0;
                 }
                 else if (tag == format::kTempoMode)
                 {

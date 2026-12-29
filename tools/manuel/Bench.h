@@ -62,6 +62,21 @@ namespace
                     view = child;
         }
 
+        // Ferme la fenêtre et la rouvre sur le même processeur.
+        void reopen()
+        {
+            base.reset();
+            base.reset (processor.createEditor());
+            editor = dynamic_cast<DecaTrackEditor*> (base.get());
+            editor->setSize ((int) decatrack::ui::kBaseWidth, (int) decatrack::ui::kBaseHeight);
+            pump (600);
+            view = nullptr;
+
+            for (auto* child : editor->getChildren())
+                if (child->isVisible() && child->getWidth() == editor->getWidth()) // la vue
+                    view = child;
+        }
+
         juce::MouseEvent event (juce::Component& component, juce::Point<float> pos, int flags)
         {
             const auto now = juce::Time::getCurrentTime();

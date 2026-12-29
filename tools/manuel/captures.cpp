@@ -2,6 +2,7 @@
 // dessiné hors écran. Construction et lancement : voir tools/manuel/CMakeLists.txt.
 #include "Bench.h"
 #include "BrowserShots.h"
+#include "OctaShots.h"
 #include "TrackShots.h"
 #include "UserSettings.h"
 #include "hardware/HardwareGeometry.h"
@@ -328,8 +329,10 @@ int main (int argc, char* argv[])
     }
 
     juce::AudioProcessor::setTypeOfNextNewPlugin (juce::AudioProcessor::wrapperType_VST3);
-    // « facade » : la seconde interface. Le réglage de la machine est remis ensuite.
-    const bool hardware = argc > 2 && juce::String (argv[2]).startsWith ("facade");
+    // « facade » : la seconde interface. « octa » : le mode Octatrack (façade). Le réglage de la machine est
+    // remis ensuite.
+    const bool octa = argc > 2 && juce::String (argv[2]) == "octa";
+    const bool hardware = octa || (argc > 2 && juce::String (argv[2]).startsWith ("facade"));
     const bool tracks = argc > 2 && juce::String (argv[2]).endsWith ("pistes"); // « pistes », « facade-pistes »
     const bool browsing = argc > 2 && juce::String (argv[2]).endsWith ("navigateur"); // « navigateur », « facade-navigateur »
     UserSettings settings;
@@ -346,7 +349,9 @@ int main (int argc, char* argv[])
 
         if (bench.editor != nullptr && bench.view != nullptr)
         {
-            if (browsing)
+            if (octa)
+                runOcta (bench);
+            else if (browsing)
                 runBrowser (bench, hardware);
             else if (tracks)
                 runTracks (bench, hardware);

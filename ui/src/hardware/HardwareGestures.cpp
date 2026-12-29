@@ -33,8 +33,9 @@ namespace decatrack::ui
     // un nouvel appui ouvre la liste des effets (celle de FX1 propose aussi le filtre et l'EQ).
     void HardwareView::pressPage (int key)
     {
-        const bool fromDeck = deckOpen();
+        const bool fromDeck = deckOpen() || octaList; // liste des pistes non conformes : elle se ferme aussi
         closeDeck();
+        closeOcta();
 
         // Touches : SRC, AMP, LFO, FX1, FX2.
         constexpr int kMain[] = { session::kSrcPage, session::kAmpPage, session::kLfoPage, session::kFx1Page, session::kFx1Page + 1 };
@@ -81,6 +82,11 @@ namespace decatrack::ui
             editor.showMidiMenu ({ ControlKind::Knob, hw::knob (knob - kKnobFirstParam), {}, {}, knob });
             return;
         }
+
+        // Mode Octatrack : MACH montre les machines permises.
+        if (editor.project.octatrack
+            && session::pageSetupKnob (editor.shownPage(), knob - kKnobFirstParam) == session::SetupKnob::Machine)
+            showMachinePanel();
 
         drag = Drag::Knob;
         dragKnob = knob;
@@ -198,7 +204,9 @@ namespace decatrack::ui
         if (e.mods.isPopupMenu())
             return;
 
-        if (hit.zone == Zone::PresetRow && ! editor.presets->picking())
+        if (hit.zone == Zone::OctaRow)
+            goToRow();
+        else if (hit.zone == Zone::PresetRow && ! editor.presets->picking())
         {
             editor.presetActivate();
             syncPresets();

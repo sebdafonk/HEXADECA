@@ -15,6 +15,10 @@ namespace decatrack::external
 {
     inline constexpr std::size_t kLockFxBase = 18; // premier réglage de l'effet 1 dans un verrou (6 par effet)
 
+    // Lo-Fi de la machine (DIST, -, AMF, SRR, BRR, AMD) : les réglages qui ont un équivalent.
+    struct LofiKnob { std::size_t source; int knob; };
+    inline constexpr std::array<LofiKnob, 3> kLofiKnobs { { { 0, 2 }, { 3, 1 }, { 4, 0 } } }; // DRIV, SRAT, BITS
+
     // Un réglage de la machine (octet de la page principale) -> un réglage A..F de DecaTrack.
     // half : réglage de la machine toujours positif posé sur la moitié haute d'un réglage bipolaire.
     struct KnobEntry

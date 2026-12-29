@@ -8,18 +8,6 @@ namespace decatrack::external
 {
     namespace
     {
-        // Positions dans un bloc de piste.
-        constexpr std::size_t kTrigs = 0x09;        // masque 64 bits
-        constexpr std::size_t kOneShotMask = 0x21;  // one-shot de lecture (sens supposé : jamais vu)
-        constexpr std::size_t kRecordMasks = 0x29;  // trigs d'enregistrement : REC1 (A/B), REC2 (C/D), REC3 (SRC3)
-        constexpr std::size_t kOneShotRecordMask = 0x41; // ceux de ces pas qui n'enregistrent qu'une fois
-        constexpr std::size_t kSwingMask = 0x49;
-        constexpr std::size_t kSlideMask = 0x51;
-        constexpr std::size_t kTrackLength = 0x59;  // mode « par piste »
-        constexpr std::size_t kSwingAmount = 0x5b;
-        constexpr std::size_t kLocks = 0x62;        // 64 pas x 32 octets
-        constexpr std::size_t kMidiTrigs = 0x09;
-
         model::PatternScale scaleFromByte (int code) noexcept
         {
             constexpr model::PatternScale kScales[] = {
@@ -196,7 +184,7 @@ namespace decatrack::external
                           const model::Part& part, int destination, const LockContext& locksFrom, std::uint8_t trackStart)
         {
             auto& report = context.report;
-            const auto trigs = readStepMask (block, kTrigs);
+            const auto trigs = readStepMask (block, kTrigMask);
 
             const auto trigless = readStepMask (block, kTriglessMask);
             const auto oneShots = readStepMask (block, kOneShotMask);
@@ -205,7 +193,7 @@ namespace decatrack::external
 
             for (int s = 0; s < kSetSteps; ++s)
             {
-                const auto* locks = block.data() + kLocks + static_cast<std::size_t> (s) * kLockBytes;
+                const auto* locks = block.data() + kLockTable + static_cast<std::size_t> (s) * kLockBytes;
 
                 if ((trigs >> s & 1u) == 0)
                 {
@@ -256,7 +244,7 @@ namespace decatrack::external
             for (int t = 0; t < kSetTracks; ++t)
             {
                 const auto block = bank.track (p, t);
-                const auto trigs = readStepMask (block, kTrigs);
+                const auto trigs = readStepMask (block, kTrigMask);
                 const auto i = static_cast<std::size_t> (t);
                 amounts[i] = block[kSwingAmount];
                 moved[i] = std::popcount (trigs & kEvenSteps);
@@ -328,7 +316,7 @@ namespace decatrack::external
         bool hasTrigs (const SetBank& bank, int pattern, int t)
         {
             const auto block = bank.track (pattern, t);
-            return (readStepMask (block, kTrigs) | readStepMask (block, kTriglessMask) | recordMask (block, 0)
+            return (readStepMask (block, kTrigMask) | readStepMask (block, kTriglessMask) | recordMask (block, 0)
                     | recordMask (block, 1) | recordMask (block, 2)) != 0;
         }
 
@@ -411,7 +399,7 @@ namespace decatrack::external
 
             for (int t = 0; t < kSetTracks; ++t)
             {
-                const auto midi = readStepMask (bank.midiTrack (p, t), kMidiTrigs);
+                const auto midi = readStepMask (bank.midiTrack (p, t), kTrigMask);
                 report.ignore ("MIDI tracks with trigs (ignored)", midi != 0 ? 1 : 0);
 
                 const auto block = bank.track (p, t);

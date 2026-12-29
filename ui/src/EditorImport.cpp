@@ -72,6 +72,7 @@ namespace decatrack
         external::ImportOptions options;
         options.audioFolder = toPath (audioFolder);
         options.knownSamples = std::move (known);
+        options.octatrack = project.octatrack; // le projet importé garde le mode
 
         for (const auto& folder : processor.sampleFolders())
             options.sampleFolders.push_back (session::pathFromUtf8 (folder.toStdString()));

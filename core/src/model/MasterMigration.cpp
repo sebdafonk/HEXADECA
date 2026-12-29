@@ -4,8 +4,9 @@
 
 #include <utility>
 
-// Fichiers d'avant les 16 pistes : la piste master était T10, la dernière. Tout ce qu'elle porte (tranche,
-// pas, sons et scènes des parts) passe sur la dernière piste d'aujourd'hui, qui était vide dans ces fichiers.
+// Déplacement de la piste master : tout ce qu'elle porte (tranche, pas, sons et scènes des parts) passe
+// sur une piste vide. Fichiers d'avant les 16 pistes (T10, la dernière d'alors, vers T16) et mode
+// « Octatrack behaviour » (T16 <-> T8, model/OctaMode.h).
 namespace decatrack::model::format
 {
     namespace
@@ -44,18 +45,21 @@ namespace decatrack::model::format
 
     void moveMasterTrack (Project& project, int from, int to)
     {
-        auto config = project.tracks[static_cast<std::size_t> (from)];
+        // Les tranches s'échangent ; le canal MIDI par défaut reste attaché au numéro de la piste.
+        const auto place = [&project] (TrackConfig config, int source, int target)
+        {
+            if (config.midiChannel == defaultTrackMidiChannel (source))
+                config.midiChannel = defaultTrackMidiChannel (target);
 
-        // Le canal MIDI par défaut reste attaché au numéro de la piste.
-        if (config.midiChannel == defaultTrackMidiChannel (from))
-            config.midiChannel = defaultTrackMidiChannel (to);
+            project.setTrackMidiChannel (target, config.midiChannel);
+            project.setTrackMidiInput (target, config.midiInput);
+            project.setTrackMix (target, config.mix);
+        };
 
-        project.setTrackMidiChannel (to, config.midiChannel);
-        project.setTrackMidiInput (to, config.midiInput);
-        project.setTrackMix (to, config.mix);
-        project.setTrackMidiChannel (from, defaultTrackMidiChannel (from));
-        project.setTrackMidiInput (from, false);
-        project.setTrackMix (from, {});
+        const auto moved = project.tracks[static_cast<std::size_t> (from)];
+        const auto other = project.tracks[static_cast<std::size_t> (to)];
+        place (moved, from, to);
+        place (other, to, from);
 
         const auto src = static_cast<std::size_t> (from), dst = static_cast<std::size_t> (to);
 

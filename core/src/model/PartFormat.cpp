@@ -1,6 +1,6 @@
 #include "ProjectFormat.h"
 
-#include <decatrack/core/model/Project.h>
+#include <decatrack/core/model/OctaMode.h>
 
 // Contenu d'un chunk PART ou SPRT : sons des pistes (TSND) et scènes (SCSL, SCLK ; module 2.7).
 namespace decatrack::model::format
@@ -122,15 +122,13 @@ namespace decatrack::model::format
         }
     }
 
-    void writePart (ByteWriter& w, const Part& part)
+    void writePart (ByteWriter& w, const Part& part, bool octatrack)
     {
-        const TrackSound defaultSound;
-
         for (int t = 0; t < kNumTracks; ++t)
         {
             const auto& sound = part.track (t);
 
-            if (sound == defaultSound)
+            if (sound == layoutDefaultSound (octatrack, t))
                 continue;
 
             const auto m = w.beginChunk (kTrackSound);

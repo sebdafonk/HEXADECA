@@ -58,6 +58,19 @@ namespace decatrack::ui
 
         drawStrip (g);
 
+        // Mode Octatrack : la liste des pistes non conformes, ou le choix de la machine.
+        if (octaList)
+        {
+            drawOctaList (g);
+            return;
+        }
+
+        if (machinePanelShown())
+        {
+            drawMachinePanel (g);
+            return;
+        }
+
         // Graphe : marches ou forme d'un LFO, sinon la forme d'onde sur les pages SRC.
         const bool lfo = ! info.lfoShape.empty();
         const bool source = session::pageKey (editor.page) == session::kSrcPage;

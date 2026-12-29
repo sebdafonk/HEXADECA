@@ -1,5 +1,6 @@
 #include "HardwareView.h"
 #include "HardwareGeometry.h"
+#include "OctaStyle.h"
 #include "PluginEditor.h"
 #include "PluginProcessor.h"
 #include "grid/GridStyle.h"
@@ -153,9 +154,41 @@ namespace decatrack::ui
         drawPadLetter (g, cell, index, glow >= 0.8f ? colours::metalMark() : colours::metalLetter());
 
         const auto& mix = editor.project.trackMix (index);
-        const auto state = editor.project.isMaster (index) ? "MASTER" : mix.mute ? "MUTE" : mix.solo ? "SOLO" : mix.cue ? "CUE" : "";
-        text (g, state, face.withSizeKeepingCentre (face.getWidth(), 14.0f), font (10.0f, true),
-              mix.mute ? colours::red : mix.solo ? colours::metalMark() : colours::onMetal (colours::teal));
+        const bool octa = editor.project.octatrack;
+        const auto machine = editor.sound (index).machine;
+        const bool wrong = ! editor.project.allowsMachine (index, machine);
+        const auto state = editor.project.isMaster (index) && ! octa ? "MASTER" : mix.mute ? "MUTE" : mix.solo ? "SOLO"
+                           : mix.cue ? "CUE" : "";
+
+        if (! wrong)
+            text (g, state, face.withSizeKeepingCentre (face.getWidth(), 14.0f), font (10.0f, true),
+                  mix.mute ? colours::red : mix.solo ? colours::metalMark() : colours::onMetal (colours::teal));
+
+        if (! octa)
+            return;
+
+        // Mode Octatrack, sous le numéro : AUDIO, MASTER ou MIDI n ; non conforme : la machine et NOT OK.
+        const juce::Rectangle<float> tag { face.getCentreX() - 36.0f, face.getY() + 24.0f, 72.0f, 16.0f };
+        const auto filled = [&] (juce::Colour fill, const juce::String& label, juce::Colour ink)
+        {
+            g.setColour (fill);
+            g.fillRoundedRectangle (tag, 3.0f);
+            text (g, label, tag, font (11.0f, true), ink);
+        };
+
+        if (wrong)
+        {
+            filled (octa::red, session::machineName (machine), juce::Colours::white);
+            text (g, "NOT OK", tag.translated (0.0f, 20.0f), font (10.5f, true), colours::onMetal (octa::red));
+            g.setColour (octa::red);
+            g.drawRoundedRectangle (cell.expanded (1.0f), 7.0f, 3.0f);
+        }
+        else if (model::isOctaMidiTrack (index))
+            filled (octa::blue, "MIDI " + juce::String (index - model::kOctaAudioTracks + 1), octa::darkInk);
+        else if (editor.project.isMaster (index))
+            filled (colours::accent, "MASTER", octa::darkInk);
+        else
+            text (g, "AUDIO", tag, font (10.0f, true), colours::onMetal (colours::accent).withAlpha (0.7f));
     }
 
     // Piste et sample, pattern et part, puis ce que font les pads.
@@ -185,8 +218,13 @@ namespace decatrack::ui
         if (kind == Pads::Play && sequencer()) // grille : la ligne de la piste choisie
             role = "ROW " + role;
 
-        return "T" + juce::String (editor.selectedTrack + 1) + "  " + info.slotText
-               + (info.fileName.isNotEmpty() ? "  " + info.fileName : juce::String())
+        const int track = editor.selectedTrack;
+        const bool midiTrack = editor.project.octatrack && model::isOctaMidiTrack (track)
+                               && model::isMidiMachine (editor.sound (track).machine);
+        const auto what = midiTrack ? "MIDI " + juce::String (track - model::kOctaAudioTracks + 1) : info.slotText;
+
+        return "T" + juce::String (track + 1) + "  " + what
+               + (info.fileName.isNotEmpty() && ! midiTrack ? "  " + info.fileName : juce::String())
                + "    |    " + juce::String (session::patternName (editor.shownPattern))
                + "  PART " + juce::String (editor.pattern().partIndex + 1) + "    |    " + role;
     }

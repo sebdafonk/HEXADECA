@@ -1,6 +1,8 @@
 #include <decatrack/core/session/PresetTransfer.h>
 
+#include <decatrack/core/model/OctaMode.h>
 #include <decatrack/core/session/BankEditing.h>
+#include <decatrack/core/session/OctaCompliance.h>
 #include <decatrack/core/session/SlotEditing.h>
 
 #include <algorithm>
@@ -167,7 +169,8 @@ namespace decatrack::session
 
     bool applyPreset (model::Project& project, PatternRef ref, int track, const model::Preset& preset)
     {
-        if (! validRef (ref) || ! model::isValidTrack (track))
+        if (! validRef (ref) || ! model::isValidTrack (track)
+            || ! project.allowsMachine (track, preset.sound.machine))
             return false;
 
         model::TrackSound sound;
@@ -180,17 +183,34 @@ namespace decatrack::session
         return placed;
     }
 
+    model::Part kitContent (const model::Project& project, const model::Kit& kit)
+    {
+        auto content = kit.part;
+
+        // Un sample sans slot encore : la piste n'est pas vierge.
+        for (int t = 0; t < kNumTracks; ++t)
+            if (! kit.samples[static_cast<std::size_t> (t)].file.empty())
+                content.track (t).sampleSlot = 0;
+
+        return model::conformBlankTracks (std::move (content), project.octatrack);
+    }
+
     bool applyKit (model::Project& project, int bank, int part, const model::Kit& kit)
     {
-        if (! model::isValidBank (bank) || ! model::isValidPartIndex (part))
+        if (! model::isValidBank (bank) || ! model::isValidPartIndex (part)
+            || blockedTrack (project, bank, part, kitContent (project, kit)) >= 0)
             return false;
 
-        auto loaded = kit.part;
+        auto loaded = model::conformBlankTracks (kit.part, project.octatrack);
+        const auto content = kitContent (project, kit);
         bool placed = true;
 
         for (int t = 0; t < kNumTracks; ++t)
-            placed = placeSound (project, kit.part.track (t), kit.samples[static_cast<std::size_t> (t)], loaded.track (t))
-                     && placed;
+        {
+            auto sound = content.track (t);
+            sound.sampleSlot = kit.part.track (t).sampleSlot;
+            placed = placeSound (project, sound, kit.samples[static_cast<std::size_t> (t)], loaded.track (t)) && placed;
+        }
 
         if (loaded != project.part (bank, part))
             project.editPart (bank, part) = loaded;
@@ -201,7 +221,7 @@ namespace decatrack::session
     int loadKitToEmptyPatterns (model::Project& project, const model::Kit& kit)
     {
         const auto written = writtenParts (project);
-        const model::Part blank;
+        const auto blank = *model::layoutDefaultPart (project.octatrack);
         model::Part loaded;
         bool prepared = false;
         int count = 0;
@@ -331,6 +351,7 @@ namespace decatrack::session
     bool kitUsed (const model::Project& project, const model::Kit& kit)
     {
         const auto written = writtenParts (project);
+        const auto content = kitContent (project, kit); // en mode Octatrack, les pistes vierges suivent le mode
 
         for (int b = 0; b < model::kNumBanks; ++b)
             for (int part = 0; part < model::kPartsPerBank; ++part)
@@ -346,7 +367,8 @@ namespace decatrack::session
                 for (int t = 0; same && t < kNumTracks; ++t)
                 {
                     model::Preset preset;
-                    preset.sound = kit.part.track (t);
+                    preset.sound = content.track (t);
+                    preset.sound.sampleSlot = kit.part.track (t).sampleSlot;
                     preset.sample = kit.samples[static_cast<std::size_t> (t)];
                     same = trackSounds (project, candidate.track (t), preset);
                 }

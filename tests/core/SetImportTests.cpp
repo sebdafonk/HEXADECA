@@ -4,7 +4,9 @@
 #include <decatrack/core/external/MissingSamples.h>
 #include <decatrack/core/external/SetImport.h>
 #include <decatrack/core/fx/FxKnobs.h>
+#include <decatrack/core/model/OctaMode.h>
 #include <decatrack/core/model/ProjectSerializer.h>
+#include <decatrack/core/session/OctaCompliance.h>
 #include <decatrack/core/session/SampleRelink.h>
 
 #include <catch2/catch_approx.hpp>
@@ -305,6 +307,40 @@ TEST_CASE ("SetImport met la piste master sur la derniere piste", "[import]")
     CHECK (result.project.part (0, 1).track (kNumTracks - 1).sampleSlot == 6);
     CHECK (result.report.notes.size() == 2); // piste master et réserve de niveau
     CHECK (result.project.masterTrack);
+}
+
+TEST_CASE ("SetImport en mode Octatrack garde la piste master sur T8", "[import][octa]")
+{
+    for (const bool master : { true, false })
+    {
+        SetFolder set (master);
+        set.writeBank (makeBank (8));
+
+        external::ImportOptions options;
+        options.octatrack = true;
+        const auto result = external::importProject (set.project, options);
+        REQUIRE (result.ok());
+
+        const auto& project = result.project;
+        CHECK (project.octatrack);
+        CHECK (project.masterTrack == master);
+        CHECK (project.octaMasterFromLast == master);
+        CHECK (project.isMaster (7));
+        CHECK (project.pattern (0, 1).step (7, 4).trig == model::TrigType::Sample);
+        CHECK (project.pattern (0, 1).step (kNumTracks - 1, 4).trig == model::TrigType::None);
+        CHECK (project.part (0, 1).track (7).sampleSlot == 6);
+
+        for (int t = model::kOctaAudioTracks; t < kNumTracks; ++t)
+            CHECK (project.part (0, 1).track (t).machine == model::MachineType::Midi);
+
+        CHECK (session::octaViolations (project).empty());
+
+        // Hors du mode, la master du Set revient sur la dernière piste.
+        auto normal = project;
+        model::setOctaMode (normal, false);
+        CHECK (normal.masterTrack == master);
+        CHECK (normal.part (0, 1).track (master ? kNumTracks - 1 : 7).sampleSlot == 6);
+    }
 }
 
 TEST_CASE ("SetImport cherche les samples dans le dossier AUDIO choisi", "[import]")

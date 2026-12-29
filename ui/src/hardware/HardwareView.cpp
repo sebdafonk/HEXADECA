@@ -191,6 +191,11 @@ namespace decatrack::ui
             case Zone::OneShot:    return { kFooter.getX() + 436.0f, kFooter.getY(), 64.0f, kFooter.getHeight() };
             case Zone::Slide:      return { kFooter.getX() + 504.0f, kFooter.getY(), 66.0f, kFooter.getHeight() };
             case Zone::Clear:      return { kFooter.getX() + 574.0f, kFooter.getY(), 86.0f, kFooter.getHeight() };
+            case Zone::OctaBadge:
+            case Zone::OctaRow:
+            case Zone::OctaGoTo:
+            case Zone::OctaDone:
+            case Zone::MachineBox: return octaBounds (hit);
             case Zone::None:       break;
             default:               break; // navigateur de presets : positions dans HardwarePresetGeometry.h
         }
@@ -208,6 +213,12 @@ namespace decatrack::ui
 
             return std::nullopt;
         };
+
+        if (const auto hit = setExportHit (p)) // le rapport de l'export couvre l'écran (HardwareExport.cpp)
+            return *hit;
+
+        if (const auto hit = octaHit (p)) // voyant, liste et choix de la machine (HardwareOcta.cpp)
+            return *hit;
 
         // Le grand écran cache les pistes, l'écran et les encodeurs : seuls ses niveaux restent à la façade.
         if (deckOpen() && hw::kDeck.contains (p))
@@ -325,7 +336,11 @@ namespace decatrack::ui
             case Zone::SeqMute:  return "Mute";
             case Zone::SeqSolo:  return "Solo";
             case Zone::SeqLevel: return "Drag: level  -  Shift: fine  -  double-click: 0 dB  -  right-click: MIDI learn";
-            case Zone::SeqGroup: return "Show tracks T1-T8 or T9-T16";
+            case Zone::SeqGroup: return editor.project.octatrack ? "Show the audio tracks (T1-T8) or the MIDI tracks (T9-T16)"
+                                                                 : "Show tracks T1-T8 or T9-T16";
+            case Zone::OctaBadge: return "OCTATRACK MODE: T1-T8 audio, T9-T16 MIDI, T8 master  -  click: tracks to fix  -  off: project menu";
+            case Zone::OctaRow:   return "Click: select  -  double-click: go to the track  -  Up / Down, Return";
+            case Zone::MachineBox: return "Click: choose the machine  -  Esc: close";
             case Zone::Freeze:  return "FREEZE: the pads retrigger the delay only  -  M: hold";
             case Zone::KeyMode: return "TRIG MODE: what the pads play  -  Shift+Up / Down, or click";
             case Zone::KeyChrom: return "Chromatic pads  -  right-click: scale of the track";

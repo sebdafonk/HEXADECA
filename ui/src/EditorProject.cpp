@@ -1,9 +1,12 @@
 #include "PluginEditor.h"
 #include "PlatformText.h"
 #include "PluginProcessor.h"
+#include "hardware/HardwareView.h"
 #include "RecentImports.h"
 
 #include <decatrack/core/model/ProjectFile.h>
+#include <decatrack/core/session/BankEditing.h>
+#include <decatrack/core/session/OctaCompliance.h>
 #include <decatrack/core/session/PatternEditing.h>
 #include <decatrack/core/session/ProjectExport.h>
 
@@ -15,8 +18,8 @@ namespace decatrack
 {
     namespace
     {
-        enum MenuItem { kNewEmpty = 1, kNewDemo, kOpen, kSave, kSaveAs, kRelink, kImport, kExport, kClearRecent,
-                        kRecentFirst = 100 }; // kRecentFirst + n : le n-ième Set récent
+        enum MenuItem { kNewEmpty = 1, kNewDemo, kOpen, kSave, kSaveAs, kRelink, kImport, kExport, kClearRecent, kOctaMode,
+                        kExportSet, kRecentFirst = 100 }; // kRecentFirst + n : le n-ième Set récent
 
         juce::String utf8 (const char* text) { return juce::String (juce::CharPointer_UTF8 (text)); }
 
@@ -86,6 +89,17 @@ namespace decatrack
         menu.addItem (kImport, "Import external Set project..." + shortcut (DECATRACK_COMMAND_KEY "+I"));
         menu.addItem (kExport, "Export (project and samples)...");
         menu.addSeparator();
+        menu.addItem (kOctaMode, "Octatrack behaviour", true, project.octatrack);
+
+        // En mode seulement, et une fois toutes les pistes conformes.
+        if (project.octatrack)
+        {
+            const auto toFix = static_cast<int> (session::octaViolations (project).size());
+            menu.addItem (kExportSet, "Export Octatrack Set..." + (toFix > 0 ? "   (" + juce::String (toFix) + " to fix)" : juce::String()),
+                          toFix == 0);
+        }
+
+        menu.addSeparator();
         menu.addItem (kRelink, "Locate missing samples (" + juce::String (missing) + ")...", missing > 0);
 
         const auto area = localAreaToGlobal (ui::toWindow (screenBounds, scale).toNearestInt());
@@ -122,6 +136,8 @@ namespace decatrack
                 case kRelink:   safe->chooseSampleFolder(); break;
                 case kImport:   safe->confirmDiscard ([safe] { safe->chooseSetToImport(); }); break;
                 case kExport:   safe->chooseExportFolder(); break;
+                case kOctaMode: safe->toggleOctaMode(); break;
+                case kExportSet: safe->chooseSetExportFolder(); break;
                 case kClearRecent: RecentImports().clear(); break;
                 default:        break;
             }
@@ -185,6 +201,7 @@ namespace decatrack
         refreshProject();
         refreshSample();
         showMessage (text);
+        hardwareView->showOctaListIfNeeded(); // projet ouvert en mode Octatrack
     }
 
     void DecaTrackEditor::newProject (bool withDemoKit)
@@ -396,6 +413,9 @@ namespace decatrack
             showMessage (name + utf8 (" was never saved (SAVE Part)"));
             return;
         }
+
+        if (refuseContent (session::reloadPartBlocker (project, ref.bank, part), name + " NOT RELOADED"))
+            return;
 
         processor.editProject ("Reload " + name.toStdString(),
                                [&] (model::Project& p) { session::reloadPart (p, ref.bank, part); });

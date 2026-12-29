@@ -26,6 +26,10 @@ namespace decatrack::session
     // Remplace la part (sons et scènes). false : un sample au moins n'a pas trouvé de slot.
     bool applyKit (model::Project& project, int bank, int part, const model::Kit& kit);
 
+    // Sons que applyKit mettrait dans la part, avant le choix des slots : en mode Octatrack, les
+    // pistes vierges du kit suivent le mode (blockedTrack dit ensuite si le kit est refusé).
+    model::Part kitContent (const model::Project& project, const model::Kit& kit);
+
     // Charge le kit dans les parts neuves jouées par des patterns vides (sans aucun trig), jamais
     // dans une part qu'un pattern écrit utilise. Renvoie le nombre de parts chargées.
     int loadKitToEmptyPatterns (model::Project& project, const model::Kit& kit);
