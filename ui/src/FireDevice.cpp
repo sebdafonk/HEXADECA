@@ -35,7 +35,7 @@ FireDevice::State FireDevice::poll (bool standalone)
     auto newOut = juce::MidiOutput::openDevice (outInfo.identifier);
     auto newIn = juce::MidiInput::openDevice (inInfo.identifier, this);
     if (newOut == nullptr || newIn == nullptr) return State::busy;
-    out = std::move (newOut); in = std::move (newIn); full = screenFull = true;
+    out = std::move (newOut); in = std::move (newIn); full = screenFull = true; lit.reset();
     in->start();
     return State::connected;
 }
@@ -57,12 +57,24 @@ void FireDevice::show (const fire::Screen& s)
     screen = s; screenFull = false;
 }
 
+void FireDevice::lights (const fire::Lamps& lamps)
+{
+    if (out == nullptr || lit == lamps) return;
+    for (const auto& m : fire::lampMessages (lamps)) out->sendMessageNow (juce::MidiMessage (m[0], m[1], m[2]));
+    lit = lamps;
+}
+
 void FireDevice::close()
 {
     if (in != nullptr) { in->stop(); in.reset(); }
     cancelPendingUpdate();
     { const juce::ScopedLock sl (lock); queue.clear(); }
-    if (out != nullptr) { full = screenFull = true; show (fire::Frame {}); show (fire::Screen {}); out.reset(); }
+    if (out != nullptr)
+    {
+        full = screenFull = true; show (fire::Frame {}); show (fire::Screen {});
+        for (const auto& m : fire::lampMessages ({}, true)) out->sendMessageNow (juce::MidiMessage (m[0], m[1], m[2]));
+        out.reset();
+    }
     full = screenFull = true;
 }
 

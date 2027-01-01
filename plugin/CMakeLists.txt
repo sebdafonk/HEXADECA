@@ -31,6 +31,7 @@ target_sources(DecaTrack
         ${PROJECT_SOURCE_DIR}/ui/src/PluginEditor.cpp
         ${PROJECT_SOURCE_DIR}/ui/src/FireDevice.cpp
         ${PROJECT_SOURCE_DIR}/ui/src/hardware/HardwareFire.cpp
+        ${PROJECT_SOURCE_DIR}/ui/src/hardware/HardwareFireHelp.cpp
         ${PROJECT_SOURCE_DIR}/ui/src/PanelKeys.cpp
         ${PROJECT_SOURCE_DIR}/ui/src/PanelKnob.cpp
         ${PROJECT_SOURCE_DIR}/ui/src/EditorInput.cpp

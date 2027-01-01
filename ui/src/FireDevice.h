@@ -4,6 +4,7 @@
 #include <juce_audio_devices/juce_audio_devices.h>
 #include <juce_events/juce_events.h>
 #include <functional>
+#include <optional>
 
 namespace decatrack
 {
@@ -20,6 +21,8 @@ public:
     /** N'envoie que les pads qui ont changé. */
     void show (const fire::Frame&);
     void show (const fire::Screen&);
+    /** Les voyants des boutons ; envoyés seulement quand ils changent. */
+    void lights (const fire::Lamps&);
     /** Éteint les pads et libère le port. */
     void close();
     bool isOpen() const { return out != nullptr; }
@@ -32,6 +35,7 @@ private:
     std::unique_ptr<juce::MidiOutput> out;
     fire::Frame shown {}; bool full = true;                       // full : tout renvoyer
     fire::Screen screen; bool screenFull = true;
+    std::optional<fire::Lamps> lit;                               // dernier état envoyé aux voyants ; vide : à renvoyer
     juce::CriticalSection lock; std::vector<juce::MidiMessage> queue;
 };
 } // namespace decatrack

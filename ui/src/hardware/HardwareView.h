@@ -47,9 +47,11 @@ namespace decatrack::ui
         // servent aussi à l'outil de vérification, sans appareil.
         void setFire (bool on, bool remember);
         bool fireEnabled() const noexcept { return fireOn; }
+        void showFireHelp();                               // AKAI FIRE HELP : le schéma des commandes (HardwareFireHelp.cpp)
         void fireTick();                                   // à chaque tick de l'éditeur
         void fireMessage (const juce::MidiMessage&);       // un pad, un bouton ou un encodeur
         fire::Frame fireFrame() const;                     // les 64 couleurs
+        fire::Lamps fireLamps() const; // les voyants de ses boutons
         fire::Screen fireScreen() const;                   // l'écran OLED
         juce::String fireLabel (int pad) const;            // ce que fait un pad, pour les images de la documentation
         int slotCellAt (juce::Point<float> basePos) const; // liste des slots ouverte : case visée, ou -1
@@ -266,6 +268,7 @@ namespace decatrack::ui
         juce::String hint;
         juce::SharedResourcePointer<PanelAssets> assets; // gardées tant que la fenêtre est ouverte
 
+        std::unique_ptr<juce::Component> fireHelp;
         FireDevice fireDevice;                             // en dernier : fermé avant le reste
 
         JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (HardwareView)

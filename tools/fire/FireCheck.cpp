@@ -243,6 +243,62 @@ int main (int argc, char* argv[])
     pump (2500);
     CHECK (! (r.screen() == playing));
 
+    // MUTE/SOLO (SHIFT : solo), métronome (SHIFT + PATTERN/SONG), GRID : les pages de la piste.
+    r.tap (left (0, 0));
+    r.tap (36);
+    CHECK (r.view().fireLamps().tracks[0] == 2);
+    r.tap (36);
+    CHECK (r.view().fireLamps().tracks[0] == 1);
+    r.press (fire::shiftKey);
+    CHECK (r.view().fireLamps().shift);
+    r.tap (37);
+    r.release (fire::shiftKey);
+    CHECK (r.view().fireLamps().tracks[1] == 3);
+    r.press (fire::shiftKey);
+    r.tap (37);
+    r.release (fire::shiftKey);
+    CHECK (r.view().fireLamps().tracks[1] == 1);
+
+    const bool click = r.processor.metronomeOn();
+    r.tap (fire::patSong);
+    CHECK (r.processor.metronomeOn() == click);
+    r.tap (fire::patSong); // referme le choix du pattern
+    r.press (fire::shiftKey);
+    r.tap (fire::patSong);
+    r.release (fire::shiftKey);
+    CHECK (r.processor.metronomeOn() != click);
+    CHECK (r.view().fireLamps().metronome == r.processor.metronomeOn());
+    r.press (fire::shiftKey);
+    r.tap (fire::patSong);
+    r.release (fire::shiftKey);
+
+    pump (2500);
+    const auto first = r.screen();
+    r.tap (fire::gridRight);
+    pump (2500);
+    const auto second = r.screen();
+    CHECK (! (second == first));
+    r.tap (fire::gridLeft);
+    pump (2500);
+    CHECK (r.screen() == first);
+    r.tap (fire::gridLeft); // depuis la première page, on passe à la dernière
+    pump (2500);
+    CHECK (! (r.screen() == first));
+    r.tap (fire::gridRight);
+
+    // AKAI FIRE HELP : le schéma par-dessus l'éditeur, qu'un clic ferme.
+    pump (2500);
+    r.view().showFireHelp();
+    r.paint();
+    {
+        const auto picture = r.editor->createComponentSnapshot (r.editor->getLocalBounds(), true, 1.0f);
+        writePng (picture, folder.getChildFile ("fire-help.png"));
+        auto* help = r.editor->findChildWithID ("fireHelp");
+        CHECK (help != nullptr && help->isVisible() && help->getBounds() == r.editor->getLocalBounds());
+        if (help != nullptr)
+            help->setVisible (false);
+    }
+
     // Messages inconnus : sans effet.
     const auto quiet = r.frame();
     r.tap (1);

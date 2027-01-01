@@ -13,6 +13,10 @@ The choice is remembered. HEXADECA opens the Fire on its own: if the Fire is als
 
 ## Layout
 
+Right-click on PROJECT > **AKAI FIRE HELP** shows every control of the Fire and what it does.
+
+![AKAI FIRE HELP](akai-fire/fire-help.png)
+
 | Fire | HEXADECA |
 |---|---|
 | Left, rows 1 and 2 | Tracks T1 to T16: press selects (and plays, as on screen), SHIFT mutes, ALT solos |
@@ -33,7 +37,10 @@ A press on the Fire is a click on the same key, so SHIFT does what it does on sc
 | MODE, or ALT held | The knobs turn E, F, track level and master |
 | SELECT | Tempo |
 | NOTE, DRUM, PERFORM | CHROM, TRACKS, FILL |
-| GRID left and right | PAGE |
+| GRID left and right | Previous or next track page: SRC, AMP, LFO, FX1, FX2. With ALT: the PAGE key (next 16 steps) |
+| MUTE/SOLO, the four buttons left of the pads | Mute the four tracks around the selected one (ALT: the other four of its eight); SHIFT + button: solo. The bar beside each is dim green when the track plays, red when muted, bright green in solo |
+| PATTERN/SONG | PTN; SHIFT + PATTERN/SONG: METRONOME |
+| Lamps | PLAY, STOP, REC, SHIFT and PATTERN/SONG light with the state of HEXADECA |
 
 ## The screen of the Fire
 

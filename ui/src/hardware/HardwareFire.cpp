@@ -96,9 +96,25 @@ namespace decatrack::ui
             return;
 
         fireDevice.show (fireFrame());
+        fireDevice.lights (fireLamps());
 
         if (fireTicks % 3 == 0)
             fireDevice.show (fireScreen());
+    }
+
+    fire::Lamps HardwareView::fireLamps() const
+    {
+        // REC : allumé en grid rec, clignotant pendant l'enregistrement en jouant, comme la touche à l'écran.
+        fire::Lamps lamps { editor.playing, editor.noteRecord ? (editor.blinkTicks / 8) % 2 == 0 : editor.gridRecord, editor.processor.metronomeOn(), fireShift, {} };
+        const int first = (editor.selectedTrack / 4 * 4) ^ (fireAlt ? 4 : 0);
+
+        for (int i = 0; i < 4; ++i)
+        {
+            const auto& mix = editor.project.trackMix (first + i);
+            lamps.tracks[static_cast<std::size_t> (i)] = mix.solo ? 3 : mix.mute ? 2 : 1;
+        }
+
+        return lamps;
     }
 
     // ---- Disposition --------------------------------------------------------------------------------
@@ -515,7 +531,14 @@ namespace decatrack::ui
             return;
         }
 
-        if (note == fire::play)
+        if (note >= fire::mute1 && note < fire::mute1 + 4) // MUTE/SOLO : les quatre pistes autour de la choisie (ALT : les autres) ; Maj : solo
+        {
+            const int track = ((editor.selectedTrack / 4 * 4) ^ (fireAlt ? 4 : 0)) + note - fire::mute1;
+            fireDown (note, { Zone::Strip, track }, left | static_cast<int> (fireShift ? juce::ModifierKeys::ctrlModifier : juce::ModifierKeys::shiftModifier), false);
+        }
+        else if (note == fire::patSong) // Maj : METRONOME, comme c'est écrit sur le Fire ; seul : PTN
+            fireDown (note, { fireShift ? Zone::Click : Zone::KeyPtn, 0 }, left, false);
+        else if (note == fire::play)
             fireDown (note, { Zone::Play, 0 }, left | shift, false);
         else if (note == fire::stop)
             fireDown (note, { Zone::Stop, 0 }, left | shift, false);
@@ -527,7 +550,7 @@ namespace decatrack::ui
             editor.showMessage (fireBank != 0 ? "FIRE KNOBS: E F LEVEL MASTER" : "FIRE KNOBS: A B C D");
         }
         else if (note == fire::noteKey)
-            fireDown (note, { Zone::KeyChrom, 0 }, left, false);
+            fireDown (note, { Zone::KeyChrom, 0 }, left | shift, false);
         else if (note == fire::drumKey)
         {
             editor.applyTrigMode (0);
@@ -536,6 +559,20 @@ namespace decatrack::ui
         else if (note == fire::performKey)
             fireDown (note, { Zone::Fill, 0 }, left | shift, true);
         else if (note == fire::gridLeft || note == fire::gridRight)
-            fireDown (note, { Zone::StepPage, 0 }, left | shift, false);
+        {
+            if (fireAlt) // la page de boucle (touche PAGE) ; avec Maj : motif plus long
+                fireDown (note, { Zone::StepPage, 0 }, left | shift, false);
+            else // les pages de la piste : SRC, AMP, LFO, FX1, FX2, dans un sens ou dans l'autre
+            {
+                constexpr int kMain[] = { session::kSrcPage, session::kAmpPage, session::kLfoPage, session::kFx1Page, session::kFx1Page + 1 };
+                int current = 0;
+
+                for (int i = 0; i < 5; ++i)
+                    if (session::pageKey (editor.page) == kMain[i])
+                        current = i;
+
+                fireDown (note, { Zone::Page, (current + (note == fire::gridLeft ? 4 : 1)) % 5 }, left, false);
+            }
+        }
     }
 }

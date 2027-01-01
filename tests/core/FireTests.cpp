@@ -37,4 +37,10 @@ TEST_CASE ("Akai Fire screen bitmap", "[core][control][fire]")
         CHECK (full.data[i] < 128);
 
     CHECK (fire::screenMessage (full).size() == 1181);
+    const auto idle = fire::lampMessages ({}), busy = fire::lampMessages ({ true, true, true, true, { 1, 2, 3, 0 } });
+    CHECK ((idle[0][1] == 51 && idle[1][1] == 52 && idle[2][1] == 53 && idle[0][2] == 1 && idle[1][2] == 2 && idle[2][2] == 1));
+    CHECK ((busy[0][2] == 3 && busy[1][2] == 1 && busy[2][2] == 3));
+    CHECK ((idle[3][1] == 50 && idle[3][2] == 0 && busy[3][2] == 3 && idle[4][1] == 48 && busy[4][2] == 3));
+    CHECK ((busy[5][1] == 36 && busy[6][1] == 40 && busy[6][2] == 2 && busy[8][2] == 3 && busy[10][2] == 4 && busy[12][2] == 0));
+    for (const auto& x : fire::lampMessages ({ true, true, true, true, { 1, 2, 3, 0 } }, true)) CHECK (x[2] == 0);
 }

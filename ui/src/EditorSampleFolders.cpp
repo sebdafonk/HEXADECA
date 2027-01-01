@@ -9,7 +9,7 @@ namespace decatrack
     namespace
     {
         enum { kAddFolder = 1, kSearchNow, kTempoProject, kTempoPattern, kMasterTrack,
-               kTempoSync, kMetronome, kGridView, kHardwareView, kManual, kAkaiFire, kCountInFirst = 20, kRemoveFirst = 100 };
+               kTempoSync, kMetronome, kGridView, kHardwareView, kManual, kAkaiFire, kFireHelp, kCountInFirst = 20, kRemoveFirst = 100 };
 
         juce::String utf8 (const char* text) { return juce::String (juce::CharPointer_UTF8 (text)); }
     }
@@ -27,7 +27,10 @@ namespace decatrack
 
         // Version autonome seulement : dans un DAW, le Fire reste au DAW.
         if (processor.wrapperType == juce::AudioProcessor::wrapperType_Standalone)
+        {
             menu.addItem (kAkaiFire, "Akai Fire", true, hardwareView->fireEnabled());
+            menu.addItem (kFireHelp, "AKAI FIRE HELP");
+        }
         menu.addSeparator();
         // En mode Octatrack, T8 est la piste master : la case est cochée et ne se change pas.
         menu.addItem (kMasterTrack, "T" + juce::String (project.masterTrackIndex() + 1) + " master track (processes the mix)",
@@ -86,6 +89,8 @@ namespace decatrack
             }
             else if (item == kManual)
                 safe->openManual();
+            else if (item == kFireHelp)
+                safe->hardwareView->showFireHelp();
             else if (item == kAkaiFire)
                 safe->hardwareView->setFire (! safe->hardwareView->fireEnabled(), true);
             else if (item == kGridView || item == kHardwareView)

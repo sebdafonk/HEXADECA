@@ -15,7 +15,8 @@ inline constexpr int kPads = 64, kColumns = 16, kFirstPadNote = 54;
 
 /** Boutons autour des pads, par leur note. */
 enum Button { patternUp = 31, patternDown = 32, browser = 33, gridLeft = 34, gridRight = 35,
-              modeKey = 26, stepKey = 44, noteKey = 45, drumKey = 46, performKey = 47, shiftKey = 48, altKey = 49, patSong = 50, play = 51, stop = 52, rec = 53 };
+              modeKey = 26, stepKey = 44, noteKey = 45, drumKey = 46, performKey = 47, shiftKey = 48, altKey = 49, patSong = 50, play = 51, stop = 52, rec = 53,
+              mute1 = 36 /* les quatre MUTE/SOLO : 36 à 39 */ };
 
 /** Pad 0..63 (ligne par ligne, depuis le haut à gauche) d'une note ; -1 : pas un pad. */
 inline constexpr int padOfNote (int note) { return note >= kFirstPadNote && note < kFirstPadNote + kPads ? note - kFirstPadNote : -1; }
@@ -57,6 +58,25 @@ inline std::vector<std::uint8_t> padMessage (const Frame& wanted, const Frame& s
     std::vector<std::uint8_t> m { 0x47, 0x7F, 0x43, 0x65, (std::uint8_t) ((cells.size() >> 7) & 0x7F), (std::uint8_t) (cells.size() & 0x7F) };
     m.insert (m.end(), cells.begin(), cells.end());
     return m;
+}
+
+/** Les voyants des boutons : un Control Change par bouton, au numéro de sa note, et les quatre témoins rectangulaires à côté de
+    MUTE/SOLO (CC 40 à 43 : 2 vert faible, 3 rouge fort, 4 vert fort). La teinte d'un bouton dépend des sources : l'état se lit à l'intensité. */
+struct Lamps
+{
+    bool playing = false, recording = false, metronome = false, shift = false;
+    std::array<int, 4> tracks {};                    // par témoin : 0 aucune piste, 1 elle joue, 2 muette, 3 en solo
+    bool operator== (const Lamps&) const = default;
+};
+using LampMessages = std::array<std::array<std::uint8_t, 3>, 13>;
+inline LampMessages lampMessages (const Lamps& l, bool off = false)
+{
+    LampMessages out {}; std::size_t n = 0;
+    auto add = [&] (int number, int value) { out[n++] = { 0xB0, (std::uint8_t) number, (std::uint8_t) (off ? 0 : value) }; };
+    add (play, l.playing ? 3 : 1); add (stop, l.playing ? 1 : 2); add (rec, l.recording ? 3 : 1); add (patSong, l.metronome ? 3 : 0); add (shiftKey, l.shift ? 3 : 0);
+    static constexpr int row[4] = { 0, 2, 3, 4 };
+    for (int i = 0; i < 4; ++i) { add (mute1 + i, l.tracks[(std::size_t) i] >= 2 ? 2 : 0); add (40 + i, row[l.tracks[(std::size_t) i] & 3]); }
+    return out;
 }
 
 /** Vrai pour le nom d'un port MIDI du Fire. */
