@@ -1,5 +1,7 @@
 #pragma once
 
+#include "../FireDevice.h"
+#include <map>
 #include "PanelAssets.h"
 #include "PanelRenderer.h"
 #include "PresetBrowser.h"
@@ -40,6 +42,16 @@ namespace decatrack::ui
 
         int trackAt (juce::Point<float> basePos) const; // piste visée (fichiers déposés), ou -1
         static juce::Rectangle<float> midiKeyBounds() noexcept;
+
+        // HardwareFire.cpp : l'Akai Fire (version autonome). fireMessage, fireFrame, fireScreen et fireLabel
+        // servent aussi à l'outil de vérification, sans appareil.
+        void setFire (bool on, bool remember);
+        bool fireEnabled() const noexcept { return fireOn; }
+        void fireTick();                                   // à chaque tick de l'éditeur
+        void fireMessage (const juce::MidiMessage&);       // un pad, un bouton ou un encodeur
+        fire::Frame fireFrame() const;                     // les 64 couleurs
+        fire::Screen fireScreen() const;                   // l'écran OLED
+        juce::String fireLabel (int pad) const;            // ce que fait un pad, pour les images de la documentation
         int slotCellAt (juce::Point<float> basePos) const; // liste des slots ouverte : case visée, ou -1
         // HardwareOcta.cpp (mode « Octatrack behaviour ») : la liste des pistes non conformes, s'il y en a,
         // et le choix de la machine.
@@ -212,6 +224,22 @@ namespace decatrack::ui
         void key (juce::Graphics&, const Hit&, const juce::String& label, const KeyLook&, const juce::String& sub = {},
                   Icon = Icon::None, bool teal = false) const;
 
+        // HardwareFire.cpp
+        struct FireHeld { Hit hit {}; bool held = false; };
+        std::optional<Hit> fireKey (int n) const;          // moitié droite, 0..31 ; vide : pad sans fonction
+        void fireDown (int pad, const Hit&, int modifiers, bool momentary);
+        void fireUp (int pad);
+        void fireTurn (int cc, int delta);
+        void releaseFire();
+
+        bool fireOn = false, fireShift = false, fireAlt = false;
+        int fireTicks = 0, fireBank = 0, fireKnob = -1, fireKnobTicks = 0, fireLastPlayed = -1;
+        float fireKnobValue = 0.0f;
+        std::uint64_t fireMerge = 3'000'000;               // gestes du Fire : une étape d'undo chacun
+        std::array<FireHeld, 128> fireHeld {};             // par note reçue
+        FireDevice::State fireState = FireDevice::State::closed;
+        mutable std::map<std::pair<int, int>, KeyLook> fireLooks; // dernier aspect dessiné de chaque touche
+
         DecaTrackEditor& editor;
         Menu menu = Menu::None;
         int menuIndex = 0;     // ligne choisie du menu ouvert
@@ -237,6 +265,8 @@ namespace decatrack::ui
         float dragStartY = 0.0f;
         juce::String hint;
         juce::SharedResourcePointer<PanelAssets> assets; // gardées tant que la fenêtre est ouverte
+
+        FireDevice fireDevice;                             // en dernier : fermé avant le reste
 
         JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (HardwareView)
     };

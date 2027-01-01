@@ -29,6 +29,8 @@ target_sources(DecaTrack
         src/UserSettings.cpp
         src/RecentImports.cpp
         ${PROJECT_SOURCE_DIR}/ui/src/PluginEditor.cpp
+        ${PROJECT_SOURCE_DIR}/ui/src/FireDevice.cpp
+        ${PROJECT_SOURCE_DIR}/ui/src/hardware/HardwareFire.cpp
         ${PROJECT_SOURCE_DIR}/ui/src/PanelKeys.cpp
         ${PROJECT_SOURCE_DIR}/ui/src/PanelKnob.cpp
         ${PROJECT_SOURCE_DIR}/ui/src/EditorInput.cpp

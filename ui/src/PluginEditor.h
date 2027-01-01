@@ -56,6 +56,7 @@ namespace decatrack
 
 
         void startSetExport (const juce::File& parent); // export du Set, sur un thread à part (aussi : captures)
+        ui::HardwareView& hardware() noexcept { return *hardwareView; } // outil de vérification de l'Akai Fire
 
     private:
         friend class ui::InspectorView;

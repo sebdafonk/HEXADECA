@@ -298,6 +298,7 @@ namespace decatrack
         refreshRecShortcuts();
         refreshBrowser();
         updateMeters();
+        hardwareView->fireTick();
 
         ++blinkTicks;
 

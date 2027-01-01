@@ -124,6 +124,14 @@ namespace decatrack
 
     void UserSettings::setPreviewAuto (bool play) { write ("previewAuto", play); }
 
+    bool UserSettings::fire()
+    {
+        file.reload();
+        return file.getBoolValue ("akaiFire");
+    }
+
+    void UserSettings::setFire (bool on) { write ("akaiFire", on); }
+
     bool UserSettings::metronome()
     {
         file.reload();

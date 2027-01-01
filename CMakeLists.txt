@@ -40,6 +40,11 @@ if(DECATRACK_BUILD_MANUAL_SHOTS)
     add_subdirectory(tools/manuel)
 endif()
 
+option(DECATRACK_BUILD_FIRE_CHECK "Vérification de l'Akai Fire sans appareil" OFF)
+if(DECATRACK_BUILD_FIRE_CHECK)
+    add_subdirectory(tools/fire)
+endif()
+
 if(DECATRACK_BUILD_TESTS)
     enable_testing()
     add_subdirectory(tests)

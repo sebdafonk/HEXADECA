@@ -27,6 +27,7 @@ namespace decatrack::ui
     {
         KeyLook shown = look;
         shown.pressed = shown.pressed || (pressed.zone == hit.zone && pressed.index == hit.index);
+        fireLooks[{ static_cast<int> (hit.zone), hit.index }] = shown; // l'Akai Fire reprend ce qui est dessiné
         drawKey (g, { ControlKind::Key, boundsOf (hit), label, sub, -1, icon, teal }, shown);
     }
 

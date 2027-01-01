@@ -13,6 +13,7 @@ add_executable(decatrack_core_tests
     core/ConstantsTests.cpp
     core/PadTrigTests.cpp
     core/SpscFifoTests.cpp
+    core/FireTests.cpp
     core/ObjectPoolTests.cpp
     core/SnapshotExchangeTests.cpp
     core/TransportTests.cpp
