@@ -60,7 +60,7 @@ namespace decatrack::ui
     // Touches encore tenues : le Fire ne les relâchera plus.
     void HardwareView::releaseFire()
     {
-        for (int note = 0; note < static_cast<int> (fireHeld.size()); ++note)
+        for (int note = 0; note < 128; ++note)
             fireUp (note);
 
         fireShift = fireAlt = false;
@@ -417,36 +417,22 @@ namespace decatrack::ui
         editor.repaint();
     }
 
-    void HardwareView::fireTurn (int cc, int delta)
+    void HardwareView::turnTempo (int delta)
     {
-        if (delta == 0)
+        if (editor.hostTempo)
             return;
 
-        if (cc == 118) // SELECT : le tempo
-        {
-            if (editor.hostTempo)
-                return;
+        if (fireKnob != 1000 || fireKnobTicks == 0)
+            ++fireMerge;
 
-            if (fireKnob != 1000 || fireKnobTicks == 0)
-                ++fireMerge;
+        fireKnob = 1000;
+        fireKnobTicks = 30;
+        editor.changeTempo (std::round (editor.shownTempo()) + delta, fireMerge);
+        editor.repaint();
+    }
 
-            fireKnob = 1000;
-            fireKnobTicks = 30;
-            editor.changeTempo (std::round (editor.shownTempo()) + delta, fireMerge);
-            editor.repaint();
-            return;
-        }
-
-        if (cc < 16 || cc >= 20)
-            return;
-
-        // Quatre potards pour A à D ; avec MODE (ou ALT tenu) : E, F, niveau de piste, master.
-        const int i = cc - 16;
-        const int knob = (fireBank ^ static_cast<int> (fireAlt)) == 0 ? kKnobFirstParam + i
-                         : i < 2                                      ? kKnobFirstParam + 4 + i
-                         : i == 2                                     ? kKnobLevel
-                                                                      : kKnobMaster;
-
+    void HardwareView::turnKnob (int knob, int delta, bool fine)
+    {
         if (fireKnob != knob || fireKnobTicks == 0) // nouveau geste : une étape d'annulation
         {
             ++fireMerge;
@@ -456,9 +442,32 @@ namespace decatrack::ui
         fireKnob = knob;
         fireKnobTicks = 30;
         // Gardée à part : un réglage à crans arrondit, et de petits pas ne bougeraient jamais.
-        fireKnobValue = juce::jlimit (0.0f, 1.0f, fireKnobValue + static_cast<float> (delta) / (fireShift ? 508.0f : 127.0f));
+        fireKnobValue = juce::jlimit (0.0f, 1.0f, fireKnobValue + static_cast<float> (delta) / (fine ? 508.0f : 127.0f));
         editor.setKnobValue (knob, fireKnobValue, fireMerge);
         editor.repaint();
+    }
+
+    void HardwareView::fireTurn (int cc, int delta)
+    {
+        if (delta == 0)
+            return;
+
+        if (cc == 118) // SELECT : le tempo
+        {
+            turnTempo (delta);
+            return;
+        }
+
+        if (cc < 16 || cc >= 20)
+            return;
+
+        // Quatre potards pour A à D ; avec MODE (ou ALT tenu) : E, F, niveau de piste, master.
+        const int i = cc - 16;
+        turnKnob ((fireBank ^ static_cast<int> (fireAlt)) == 0 ? kKnobFirstParam + i
+                  : i < 2                                      ? kKnobFirstParam + 4 + i
+                  : i == 2                                     ? kKnobLevel
+                                                               : kKnobMaster,
+                  delta, fireShift);
     }
 
     void HardwareView::fireMessage (const juce::MidiMessage& m)

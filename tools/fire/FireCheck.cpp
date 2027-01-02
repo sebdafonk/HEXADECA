@@ -357,6 +357,136 @@ int main (int argc, char* argv[])
     padImage (r, folder, "chain", "CHAIN");
     r.tap (fire::drumKey);
 
+    // ---- Novation SL MkIII, sans appareil ---------------------------------------------------------------
+    rig.reset();
+    rig = std::make_unique<Rig>();
+    {
+        namespace sl = decatrack::sl;
+        auto& q = *rig;
+        const auto cc = [&] (int n, int v) { q.view().slMessage (juce::MidiMessage::controllerEvent (16, n, v)); pump (40); };
+        const auto push = [&] (int n) { cc (n, 127); cc (n, 0); pump (40); };
+        const auto padOn = [&] (int i) { q.view().slMessage (juce::MidiMessage::noteOn (16, sl::padNote (i), static_cast<juce::uint8> (100))); pump (60); };
+        const auto padOff = [&] (int i) { q.view().slMessage (juce::MidiMessage::noteOff (16, sl::padNote (i))); pump (60); };
+        const auto leds = [&] { q.paint(); return q.view().slFrame(); };
+        const auto screens = [&] { q.paint(); return q.view().slScreens(); };
+        const auto light = [] (fire::Rgb c_) { return c_.r + c_.g + c_.b; };
+
+        // Les huit boutons au-dessus des pads : les pistes, avec Maj : mute, ALT : solo.
+        push (sl::select1 + 3);
+        CHECK (screens()[3].lit && screens()[8].text[0].substr (0, 2) == "T4");
+        cc (sl::shiftKey, 127); push (sl::select1 + 1); cc (sl::shiftKey, 0);
+        CHECK (q.project().trackMix (1).mute);
+        CHECK (leds().palette[sl::select1 + 1] == 7 || leds().palette[sl::select1 + 1] == 5);
+        cc (sl::shiftKey, 127); push (sl::select1 + 1); cc (sl::shiftKey, 0);
+        CHECK (! q.project().trackMix (1).mute);
+        cc (sl::scene1, 127); push (sl::select1 + 2); cc (sl::scene1, 0);
+        CHECK (q.project().trackMix (2).solo);
+        cc (sl::scene1, 127); push (sl::select1 + 2); cc (sl::scene1, 0);
+        CHECK (! q.project().trackMix (2).solo);
+
+        // Pistes 9 à 16 par les flèches à côté des seize touches.
+        push (sl::bankDown);
+        CHECK (screens()[0].text[3] == "T9" && screens()[8].text[0].substr (0, 3) == "T12");
+        push (sl::bankUp);
+        CHECK (screens()[0].text[3] == "T1");
+        push (sl::trackLeft);
+        CHECK (screens()[8].text[0].substr (0, 2) == "T3");
+        push (sl::select1);
+
+        // Les pages sur les premières touches.
+        push (sl::soft1);
+        CHECK (screens()[8].text[1] == "SRC");
+        push (sl::soft1 + 1);
+        CHECK (screens()[8].text[1] == "AMP");
+        CHECK (light (leds().rgb[sl::ledSoft1 + 1]) > light (leds().rgb[sl::ledSoft1]));
+
+        // Potards : A, LEVEL, MASTER ; Maj : tempo et crossfader.
+        const auto a = screens()[0];
+        cc (sl::knob1, 20);
+        CHECK (! (screens()[0] == a));
+        cc (sl::knob1, 128 - 20);
+        const float level = q.project().trackMix (0).levelDb;
+        cc (sl::knob1 + 6, 128 - 20);
+        CHECK (q.project().trackMix (0).levelDb < level);
+        cc (sl::knob1 + 6, 20);
+        const float master = q.project().masterLevelDb;
+        cc (sl::knob1 + 7, 128 - 20);
+        CHECK (q.project().masterLevelDb < master);
+        cc (sl::knob1 + 7, 20);
+        const float cross = q.processor.getCrossfader();
+        const auto tempo = screens()[8].text[3];
+        cc (sl::shiftKey, 127);
+        CHECK (screens()[0].text[0] == "TEMPO" && screens()[7].text[0] == "XFADE");
+        cc (sl::knob1 + 7, 30);
+        CHECK (q.processor.getCrossfader() > cross);
+        cc (sl::knob1, 3);
+        cc (sl::shiftKey, 0);
+        CHECK (screens()[8].text[3] != tempo);
+        cc (sl::shiftKey, 127); cc (sl::knob1, 128 - 3); cc (sl::knob1 + 7, 128 - 30); cc (sl::shiftKey, 0);
+
+        // Curseurs : sans effet tant qu'ils n'ont pas rejoint le niveau.
+        const auto db = [&] { return q.project().trackMix (0).levelDb; };
+        const float start = db();
+        cc (sl::fader1, 0);
+        CHECK (db() == start);
+        cc (sl::fader1, 127);
+        cc (sl::fader1, 40);
+        CHECK (db() < start);
+        CHECK (screens()[8].text[2] == "T1 LEVEL");
+        cc (sl::fader1, 100);
+        CHECK (db() > -60.0f);
+
+        // Touche ronde : les pads posent des pas ; ALT choisit sans effacer.
+        pump (2000);
+        const auto tracks = leds();
+        push (sl::record);
+        const auto steps = leds();
+        CHECK (! (steps == tracks));
+        int empty = 0;
+
+        while (empty < 15 && light (steps.rgb[static_cast<std::size_t> (sl::ledPad1 + empty)]) > 0)
+            ++empty;
+
+        padOn (empty); padOff (empty);
+        CHECK (light (leds().rgb[static_cast<std::size_t> (sl::ledPad1 + empty)]) > 0);
+        padOn (empty); padOff (empty);
+        CHECK (light (leds().rgb[static_cast<std::size_t> (sl::ledPad1 + empty)]) == 0);
+        push (sl::record);
+
+        // Transport.
+        const auto run = [&] // sans carte son, c'est nous qui faisons avancer le moteur
+        {
+            juce::AudioBuffer<float> audio (std::max (2, q.processor.getTotalNumOutputChannels()), 512);
+            juce::MidiBuffer midi;
+
+            for (int block = 0; block < 20; ++block)
+                q.processor.processBlock (audio, midi);
+
+            pump (120);
+        };
+        push (sl::play);
+        run();
+        CHECK (leds().palette[sl::play] == 21);
+        push (sl::stop);
+        run();
+        CHECK (leds().palette[sl::play] == 27);
+        const bool click = q.processor.metronomeOn();
+        push (sl::loop);
+        CHECK (q.processor.metronomeOn() != click);
+        push (sl::loop);
+
+        // L'aide, par-dessus la façade ; son image pour la documentation.
+        pump (2500);
+        q.view().showSlHelp();
+        auto* help = q.editor->findChildWithID ("slHelp");
+        CHECK (help != nullptr && help->isVisible());
+        writePng (q.editor->createComponentSnapshot (q.editor->getLocalBounds(), true, 1.0f), folder.getChildFile ("sl-help.png"));
+        // Option activée sans appareil : elle cherche les ports, ne trouve rien, et se coupe sans dommage.
+        q.view().setSl (true, false);
+        pump (300);
+        q.view().setSl (false, false);
+    }
+
     rig.reset();
     std::printf ("%d controles, %d echecs\n", checks, failures);
     return failures != 0 ? 1 : 0;

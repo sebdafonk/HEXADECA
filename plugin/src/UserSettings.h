@@ -40,6 +40,8 @@ namespace decatrack
         // Métronome et pré-compte (0..2 mesures) de l'horloge interne.
         bool fire();                 // Akai Fire (version autonome)
         void setFire (bool on);
+        bool slMk3();                // Novation SL MkIII (version autonome)
+        void setSlMk3 (bool on);
         bool metronome();
         void setMetronome (bool enabled);
         int countInBars();

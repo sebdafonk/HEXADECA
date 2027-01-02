@@ -137,7 +137,7 @@ namespace decatrack::ui
                 static const char* const notes[] = {
                     "MUTE / SOLO: the four tracks around the selected one (ALT: the other four of its eight). SHIFT + button: solo. Bar: dim green plays, red muted, bright green solo.",
                     "Lamps: PLAY, STOP, REC, SHIFT and PATTERN / SONG light with the state of HEXADECA.",
-                    "Turn it on with a right-click on PROJECT > Akai Fire, in the standalone version. Close FL Studio first: one program at a time can use the Fire." };
+                    "Turn it on with a right-click on PROJECT > MAPPING > AKAI Fire, in the standalone version. Close FL Studio first: one program at a time can use the Fire." };
 
                 for (int i = 0; i < 3; ++i)
                     text (14.5f, false, i == 2 ? dim : ink, notes[i], { 40, 724.0f + 24.0f * (float) i, 1230, 20 }, J::centredLeft);
@@ -151,6 +151,9 @@ namespace decatrack::ui
 
     void HardwareView::showFireHelp()
     {
+        if (slHelp != nullptr)
+            slHelp->setVisible (false);
+
         fireHelp = std::make_unique<FireHelp> (*this, "TRACK " + juce::String (editor.selectedTrack + 1));
         fireHelp->setComponentID ("fireHelp");
         editor.addAndMakeVisible (*fireHelp);

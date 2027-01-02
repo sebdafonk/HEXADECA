@@ -7,7 +7,7 @@ The standalone HEXADECA can drive an Akai Fire in both directions: its pads do w
 ## Turning it on
 
 1. Plug the Fire in and close any program that uses it (FL Studio, a DAW).
-2. In the standalone HEXADECA: right-click **PROJECT**, then tick **Akai Fire** (under Interface).
+2. In the standalone HEXADECA: right-click **PROJECT**, then tick **MAPPING > AKAI Fire**.
 
 The choice is remembered. HEXADECA opens the Fire on its own: if the Fire is also ticked in the audio/MIDI settings, HEXADECA unticks it.
 

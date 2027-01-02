@@ -5,6 +5,7 @@ A 16-track performance sampler and step sequencer for 64-bit Windows and macOS (
 - Website and download: https://sebdafonk.github.io/HEXADECA/
 - Manual: [docs/manuel/manuel.pdf](docs/manuel/manuel.pdf)
 - Akai Fire (standalone): [docs/akai-fire.md](docs/akai-fire.md)
+- Novation SL MK3 (standalone): [docs/sl-mk3.md](docs/sl-mk3.md)
 - macOS beta (macOS 11 or later, Apple Silicon and Intel): [installation and limits](docs/macos-beta.md)
 
 ![HEXADECA](docs/manuel/images/03-lecture.png)

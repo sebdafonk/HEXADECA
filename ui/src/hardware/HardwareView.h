@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../FireDevice.h"
+#include "../SlDevice.h"
 #include <map>
 #include "PanelAssets.h"
 #include "PanelRenderer.h"
@@ -54,6 +55,18 @@ namespace decatrack::ui
         fire::Lamps fireLamps() const; // les voyants de ses boutons
         fire::Screen fireScreen() const;                   // l'écran OLED
         juce::String fireLabel (int pad) const;            // ce que fait un pad, pour les images de la documentation
+
+        // HardwareSl.cpp : le Novation SL MkIII (version autonome). slMessage, slFrame et slScreens servent aussi à
+        // l'outil de vérification, sans appareil.
+        void setSl (bool on, bool remember);
+        bool slEnabled() const noexcept { return slOn; }
+        void showSlHelp();                                 // SL MK3 HELP (HardwareSlHelp.cpp)
+        void slTick();                                     // à chaque tick de l'éditeur
+        void slMessage (const juce::MidiMessage&);         // un pad, un bouton, un potard ou un curseur
+        sl::Frame slFrame() const;                         // ses diodes
+        sl::Screens slScreens() const;                     // ses cinq écrans
+        static juce::String slSoftLabel (int n);           // les seize touches, pour le schéma
+        juce::String slPadLabel (int pad) const;
         int slotCellAt (juce::Point<float> basePos) const; // liste des slots ouverte : case visée, ou -1
         // HardwareOcta.cpp (mode « Octatrack behaviour ») : la liste des pistes non conformes, s'il y en a,
         // et le choix de la machine.
@@ -233,12 +246,27 @@ namespace decatrack::ui
         void fireUp (int pad);
         void fireTurn (int cc, int delta);
         void releaseFire();
+        void turnKnob (int knob, int delta, bool fine);    // un cran d'encodeur (Fire ou SL) ; fine : quatre fois plus doux
+        void turnTempo (int delta);
+
+        static Hit slSoftKey (int n);
+        int slGroup() const;                               // 0 ou 8 : les huit pistes des boutons et des curseurs
+        void slFaderMoved (int fader, float value);
+        void releaseSl();
+
+        bool slOn = false, slShift = false, slAlt = false, slHeard = false;
+        int slTicks = 0, slResend = 0, slFaderShown = -1, slFaderTicks = 0, slMessageTicks = 0, slFaderGroup = 0;
+        juce::String slNotified;
+        // Curseurs non motorisés : un curseur n'agit qu'après avoir rejoint la valeur affichée.
+        std::array<float, 8> slFaderAt { -1, -1, -1, -1, -1, -1, -1, -1 }, slFaderSet {};
+        std::array<bool, 8> slCaught {};
+        SlDevice::State slState = SlDevice::State::closed;
 
         bool fireOn = false, fireShift = false, fireAlt = false;
         int fireTicks = 0, fireBank = 0, fireKnob = -1, fireKnobTicks = 0, fireLastPlayed = -1;
         float fireKnobValue = 0.0f;
         std::uint64_t fireMerge = 3'000'000;               // gestes du Fire : une étape d'undo chacun
-        std::array<FireHeld, 128> fireHeld {};             // par note reçue
+        std::array<FireHeld, 272> fireHeld {};             // par note du Fire, puis boutons et pads du SL
         FireDevice::State fireState = FireDevice::State::closed;
         mutable std::map<std::pair<int, int>, KeyLook> fireLooks; // dernier aspect dessiné de chaque touche
 
@@ -268,8 +296,9 @@ namespace decatrack::ui
         juce::String hint;
         juce::SharedResourcePointer<PanelAssets> assets; // gardées tant que la fenêtre est ouverte
 
-        std::unique_ptr<juce::Component> fireHelp;
-        FireDevice fireDevice;                             // en dernier : fermé avant le reste
+        std::unique_ptr<juce::Component> fireHelp, slHelp;
+        FireDevice fireDevice;                             // en dernier : fermés avant le reste
+        SlDevice slDevice;
 
         JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (HardwareView)
     };

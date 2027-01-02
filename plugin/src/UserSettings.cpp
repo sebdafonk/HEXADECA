@@ -132,6 +132,14 @@ namespace decatrack
 
     void UserSettings::setFire (bool on) { write ("akaiFire", on); }
 
+    bool UserSettings::slMk3()
+    {
+        file.reload();
+        return file.getBoolValue ("slMk3");
+    }
+
+    void UserSettings::setSlMk3 (bool on) { write ("slMk3", on); }
+
     bool UserSettings::metronome()
     {
         file.reload();

@@ -26,14 +26,19 @@ namespace decatrack::ui
         setOpaque (true);
         setMouseClickGrabsKeyboardFocus (false); // le clavier reste à l'éditeur
         fireDevice.onMessage = [this] (const juce::MidiMessage& m) { fireMessage (m); };
+        slDevice.onMessage = [this] (const juce::MidiMessage& m) { slMessage (m); };
 
         if (editor.processor.wrapperType == juce::AudioProcessor::wrapperType_Standalone && editor.processor.getSettings().fire())
             setFire (true, false);
+
+        if (editor.processor.wrapperType == juce::AudioProcessor::wrapperType_Standalone && editor.processor.getSettings().slMk3())
+            setSl (true, false);
     }
 
     HardwareView::~HardwareView()
     {
         setFire (false, false);
+        setSl (false, false);
 
         if (drag == Drag::Fader)
             editor.processor.endCrossfaderGesture(); // fenêtre fermée pendant un glisser
