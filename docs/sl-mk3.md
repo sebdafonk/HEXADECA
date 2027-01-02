@@ -2,7 +2,7 @@
 
 The standalone HEXADECA can drive a Novation SL MkIII in both directions: its pads, buttons, knobs and faders control HEXADECA, and its LEDs and five screens show what HEXADECA is doing. Nothing changes on the SL (no firmware, no template to load). The VST3 leaves the SL to the DAW.
 
-**This has only been tested without the device** (simulated presses, computed messages). The protocol comes from two public drivers ([GP-SL-MK3](https://github.com/WidnerM/GP-SL-MK3) and the SL MkIII script of Ableton Live), not from Novation's guide.
+**Tried on a real SL MkIII under Windows: it works, with InControl on.** The protocol comes from two public drivers ([GP-SL-MK3](https://github.com/WidnerM/GP-SL-MK3) and the SL MkIII script of Ableton Live), not from Novation's guide.
 
 ![SL MK3 help](sl-mk3/sl-help.png)
 

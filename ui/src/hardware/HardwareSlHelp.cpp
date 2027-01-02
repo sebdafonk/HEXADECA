@@ -169,7 +169,6 @@ namespace decatrack::ui
 
                 text (14.5f, false, dim, "Turn it on with a right-click on PROJECT > MAPPING > SL MK3 (standalone), then press InControl on the SL. One program at a time can use it.",
                       { 40, 726, 1220, 22 }, J::centredLeft);
-                text (13.5f, false, dim, "Not yet tried on a real SL MkIII.", { 40, 750, 1220, 22 }, J::centredLeft);
             }
 
         private:
